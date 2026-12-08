@@ -291,7 +291,8 @@ window.DefisModels = (function (T) {
     ]) {
       const base = mesh(scene, pineGeo, c, x, h / 2 - 3, z, w, h, w * 0.52);
       base.castShadow = false;
-      const cap = mesh(scene, pineGeo, '#e1edeb', x, h * 0.8 - 3, z, w * 0.4, h * 0.4, w * 0.52 * 0.4);
+      // Шапка чуть шире горы: при той же крутизне склоны совпадали и мерцали (z-fighting).
+      const cap = mesh(scene, pineGeo, '#e1edeb', x, h * 0.8 - 3, z, w * 0.44, h * 0.4, w * 0.52 * 0.44);
       cap.castShadow = false;
     }
   }
