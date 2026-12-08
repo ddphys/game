@@ -35,6 +35,7 @@
 | [PhET: Projectile Motion](https://phet.colorado.edu/en/simulations/projectile-motion) | Выстрел машиной из пушки по цели — пример абсурдного юмора в серьёзной симуляции |
 | [Physics Classroom: Projectile Simulator](https://www.physicsclassroom.com/Physics-Interactives/Vectors-and-Projectiles/Projectile-Simulator) | Как устроены задания к симуляции для урока |
 | Algodoo ([уроки](https://recitmst.qc.ca/IMG/pdf/algodoo_lessons.pdf)) | Физическая песочница для школ: как давать цель в свободной песочнице |
+| **Poly Bridge** — визуальный ориентир владельца (2026-12-08) | Low-poly 3D-диорама: сцена как макет-остров, камера сверху-сбоку, мягкий направленный свет с тенями, насыщенные чистые цвета (бирюзовая вода, зелень, песок, оранжевые конструкции), немного крупных читаемых форм. Берём стиль, не графику и не уровни |
 | Are We There Yet?, Human: Fall Flat, Fall Guys, Party Animals | Смешная «ватная» физика тела и падения. Берём ощущение, не графику |
 | Kerbal Space Program | Культура смешных провалов: неудачный запуск — тоже веселье и повод разобраться |
 | Angry Birds | Бросок под углом в цель — понятная всем игровая механика |
