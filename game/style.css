@@ -30,6 +30,10 @@ canvas {
 }
 #game-canvas {
   touch-action: none;
+  cursor: grab;
+}
+#game-canvas.is-dragging {
+  cursor: grabbing !important;
 }
 #hud {
   pointer-events: none;
@@ -119,7 +123,14 @@ button[aria-pressed='true'],
   background: #205c5b;
   color: white;
 }
-#btn-sandbox {
+#game-canvas {
+  touch-action: none;
+  cursor: grab;
+}
+#game-canvas.is-dragging {
+  cursor: grabbing !important;
+}
+.switch.view {
   margin-left: auto;
 }
 .tools {
@@ -269,14 +280,8 @@ input[type='range'] {
   accent-color: #216e68;
 }
 [hidden],
-#sliders-container[hidden],
-.sandbox-control,
-.is-sandbox .experiment-control,
-.is-sandbox .keys {
+#sliders-container[hidden] {
   display: none !important;
-}
-.is-sandbox .sandbox-control {
-  display: flex !important;
 }
 #load-state {
   position: absolute;

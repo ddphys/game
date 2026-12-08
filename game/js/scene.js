@@ -4,6 +4,7 @@ window.DefisScene = (function (
   { mesh, group, box, ball, buildIsland, batchStatic, disposeIsland, makeLake, backdrop, puck, sled },
   { makeHero },
   { drawHUD },
+  { createVectors },
 ) {
   function createScene(canvas) {
     const renderer = new T.WebGLRenderer({
@@ -15,6 +16,8 @@ window.DefisScene = (function (
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.setClearColor(0, 0);
+    renderer.autoClear = false;
+    const vectors = createVectors();
     const scene = new T.Scene(),
       camera = new T.OrthographicCamera(-20, 20, 12, -12, 0.1, 180);
     scene.fog = new T.Fog('#c4ddde', 52, 93);
@@ -85,16 +88,20 @@ window.DefisScene = (function (
       opacity: 0.29,
       depthWrite: false,
     });
+    const strobeMat = new T.MeshStandardMaterial({ color: '#2f5f8f', flatShading: true });
+    const strobeRim = new T.MeshBasicMaterial({ color: '#f4fbff' });
     function updateGhosts(s) {
       for (const [key, pool] of Object.entries(ghosts)) {
-        const n = key === s.scene && s.useKinematics && !s.ragdoll ? s.strobePoints.length : 0;
+        const n = key === s.scene && s.useKinematics ? s.strobePoints.length : 0;
         while (pool.length < n) {
           const g = group(scene);
           if (key === 'ice') puck(g, ghostMat);
           else {
-            box(g, ghostMat, 0, 0.34, 0, 1.82, 0.16, 0.86);
-            for (const z of [-0.45, 0.45]) box(g, ghostMat, 0, 0.09, z, 1.98, 0.13, 0.1);
-            batchStatic(g);
+            // На горке стробоскоп — метки на склоне: призраки санок налезали бы друг на друга.
+            const dot = mesh(g, new T.CylinderGeometry(0.2, 0.2, 0.05, 10), strobeMat);
+            dot.position.y = 0.03;
+            const rim = mesh(g, new T.CylinderGeometry(0.27, 0.27, 0.03, 10), strobeRim);
+            rim.position.y = 0.02;
           }
           g.traverse((o) => (o.castShadow = false));
           pool.push(g);
@@ -152,10 +159,13 @@ window.DefisScene = (function (
       },
       world: (x, y) => intersect(x, y, xy),
       iceX: (x, y, L) => {
-        const p = intersect(x, y, icePlane);
-        return p && p.x >= 0 && p.x <= L && Math.abs(p.z) <= 2.3
-          ? T.MathUtils.clamp(p.x, 0.8, L - 0.5)
-          : null;
+        let p = intersect(x, y, icePlane);
+        // В виде сбоку плоскость льда видна ребром — берём точку в плоскости движения у поверхности.
+        if (!p || Math.abs(p.z) > 2.3) {
+          p = intersect(x, y, xy);
+          if (p && Math.abs(p.y) > 1.6) p = null;
+        }
+        return p && p.x >= 0 && p.x <= L ? T.MathUtils.clamp(p.x, 0.8, L - 0.5) : null;
       },
     };
     function resize() {
@@ -169,11 +179,97 @@ window.DefisScene = (function (
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       document.documentElement.style.setProperty('--tools-y', bar.offsetTop + bar.offsetHeight + 7 + 'px');
     }
-    const cameraOffset = new T.Vector3(6, 24, 42);
+    // Камера-орбита: мышь вращает макет, колесо приближает, правая кнопка (или Shift) сдвигает.
+    // Сама камера во время опыта следует за телом и слегка наезжает.
+    const ORBIT_R = Math.hypot(6, 24, 42);
+    const VIEWS = {
+      model: { yaw: Math.atan2(6, 42), pitch: Math.asin(24 / ORBIT_R) },
+      side: { yaw: 0, pitch: 0.1 }, // почти сбоку: искажение длин меньше 1 %
+    };
+    const view = { yaw: VIEWS.model.yaw, pitch: VIEWS.model.pitch, zoom: 1, panX: 0, panY: 0 };
+    const aim = { ...view, name: 'model' };
+    const viewButtons = {
+      model: document.querySelector('#btn-view-model'),
+      side: document.querySelector('#btn-view-side'),
+    };
+    function setView(name) {
+      Object.assign(aim, VIEWS[name], { zoom: 1, panX: 0, panY: 0, name });
+      syncViewButtons();
+    }
+    function syncViewButtons() {
+      for (const [name, btn] of Object.entries(viewButtons)) {
+        if (btn) btn.classList.toggle('active', aim.name === name);
+      }
+    }
+    for (const [name, btn] of Object.entries(viewButtons)) {
+      btn?.addEventListener('click', () => {
+        btn.blur();
+        setView(name);
+      });
+    }
+    let drag = null,
+      dragged = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey, moved: false };
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.classList.add('is-dragging');
+      }
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      if (drag.pan) {
+        const k = (2 * half) / height;
+        aim.panX -= dx * k * Math.cos(view.yaw);
+        aim.panY += dy * k;
+      } else {
+        aim.yaw = T.MathUtils.clamp(aim.yaw - dx * 0.006, -1.15, 1.15);
+        aim.pitch = T.MathUtils.clamp(aim.pitch + dy * 0.005, 0, 1.25);
+      }
+      aim.name = 'custom';
+      syncViewButtons();
+    });
+    function endDrag(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      dragged = drag.moved;
+      drag = null;
+      canvas.classList.remove('is-dragging');
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    // Щелчок после перетаскивания не ставит флажок прогноза.
+    canvas.addEventListener(
+      'click',
+      (e) => {
+        if (dragged) e.stopImmediatePropagation();
+        dragged = false;
+      },
+      true,
+    );
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('dblclick', () => setView('model'));
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        aim.zoom = T.MathUtils.clamp(aim.zoom * Math.exp(e.deltaY * 0.0012), 0.4, 1.8);
+        if (aim.name !== 'custom' && aim.zoom !== 1) {
+          aim.name = 'custom';
+          syncViewButtons();
+        }
+      },
+      { passive: false },
+    );
+    let follow = 0;
     function render(s, dt) {
       const p = s.plan,
         m = s.motion,
-        rig = s.ragdoll,
         slope = s.scene === 'slope';
       const key = s.scene + ':' + p.alpha + ':' + p.iceLength;
       if (terrainKey !== key) {
@@ -185,7 +281,7 @@ window.DefisScene = (function (
       }
       const end = slope ? -DefisPhysics.DEFAULTS.slopeMaxLength * Math.cos(p.alpha) : -5.2;
       const phase = s.phase === 'paused' ? s.resumePhase : s.phase;
-      const pan = !rig && (phase === 'running' || phase === 'finished');
+      const pan = (phase === 'running' || phase === 'finished');
       const base = (p.iceLength + end) / 2;
       let targetX = base,
         targetY = slope ? 1.5 + 0.32 * Math.max(0, p.d * Math.sin(p.alpha) - 3.5) : 0.35;
@@ -199,21 +295,38 @@ window.DefisScene = (function (
           targetX = (m.worldX - 2) / 2;
         }
       }
-      if (rig) {
-        targetX = base + 1.5;
-        span += 5;
-      }
       // Reserve vertical room for controls on wide projector screens.
       const targetHalf = Math.max(slope ? 9.7 : 8.8, (span * height) / width / 2);
       const mix = framed ? 1 - Math.exp(-dt * 4.7) : 1;
+      // Во время опыта камера плотнее держит тело и чуть наезжает, после — отъезжает к обзору.
+      const moving = phase === 'running' || phase === 'runup';
+      follow += ((moving ? 1 : 0) - follow) * (1 - Math.exp(-dt * (moving ? 2.2 : 1.1)));
+      if (follow > 0.001 && m.phase !== 'splashed') {
+        const bodyX = slope || s.phase !== 'ready' ? m.worldX : targetX;
+        targetX += (bodyX - targetX) * 0.6 * follow;
+        targetY += (m.worldY + 1 - targetY) * 0.45 * follow;
+      }
       lookX += (targetX - lookX) * mix;
       lookY += (targetY - lookY) * mix;
-      half += (targetHalf - half) * mix;
+      half += (targetHalf * (1 - 0.3 * follow) - half) * mix;
       framed = true;
-      camera.position.set(lookX + cameraOffset.x, lookY + cameraOffset.y, cameraOffset.z);
-      camera.lookAt(lookX, lookY, 0);
+      const turn = 1 - Math.exp(-dt * 10);
+      for (const k of ['yaw', 'pitch', 'zoom', 'panX', 'panY']) view[k] += (aim[k] - view[k]) * turn;
+      // Живой макет: еле заметное покачивание в исходном виде, лёгкий доворот вслед движению.
+      const sway = aim.name === 'model' && !drag ? 0.03 * Math.sin(s.animTime * 0.35) : 0;
+      const yaw = view.yaw + sway + (aim.name === 'side' ? 0 : 0.1 * follow),
+        pitch = view.pitch - (aim.name === 'side' ? 0 : 0.06 * follow);
+      const cx = lookX + view.panX,
+        cy = lookY + view.panY;
+      camera.position.set(
+        cx + ORBIT_R * Math.sin(yaw) * Math.cos(pitch),
+        cy + ORBIT_R * Math.sin(pitch),
+        ORBIT_R * Math.cos(yaw) * Math.cos(pitch),
+      );
+      camera.lookAt(cx, cy, 0);
+      const halfView = half * view.zoom;
       const aspect = width / height;
-      Object.assign(camera, { left: -half * aspect, right: half * aspect, top: half, bottom: -half });
+      Object.assign(camera, { left: -halfView * aspect, right: halfView * aspect, top: halfView, bottom: -halfView });
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       const lowerLeft = viewport.world(10, height / 2),
@@ -221,15 +334,15 @@ window.DefisScene = (function (
       viewport.bounds = { left: Math.max(end - 1.5, lowerLeft.x), right: upperRight.x, top: upperRight.y };
       time.value = s.animTime;
       lake.position.y = -p.waterDrop;
-      actor.visible = !rig && m.phase !== 'splashed';
+      actor.visible = m.phase !== 'splashed';
       actor.position.set(m.worldX, m.worldY, 0);
       actor.rotation.z = m.tiltAngle;
       puckModel.visible = !slope;
       sledModel.visible = slope;
       puckModel.scale.y = 0.25 * (s.useDynamics ? 0.82 + s.params.mass * 0.084 : 1);
-      const hero = animateHero(s, dt);
+      animateHero(s, dt);
       const zoneMode = s.goalType === 'zone';
-      zone.visible = !rig && (zoneMode || s.goalType === 'edge');
+      zone.visible = zoneMode || s.goalType === 'edge';
       const start = zoneMode ? s.goalState.zoneStart : p.iceLength - 1.5,
         endX = zoneMode ? s.goalState.zoneEnd : p.iceLength - 0.03;
       strip.position.x = (start + endX) / 2;
@@ -239,55 +352,41 @@ window.DefisScene = (function (
         post.visible = zoneMode;
         post.position.set(i % 2 ? endX : start, 0, i < 2 ? -2.11 : 2.11);
       });
-      mark(guess, s.goalState.guessIceX, !rig && s.goalType === 'guess');
+      mark(guess, s.goalState.guessIceX, s.goalType === 'guess');
       mark(
         preview,
         s.hoverGuessIceX,
-        !rig && s.goalType === 'guess' && (s.phase === 'ready' || s.phase === 'finished'),
+        s.goalType === 'guess' && (s.phase === 'ready' || s.phase === 'finished'),
       );
-      mark(best, s.goalState.bestIceX, !rig && s.goalType === 'edge');
+      mark(best, s.goalState.bestIceX, s.goalType === 'edge');
       updateGhosts(s);
       const age = s.splashAge;
       drops.forEach((drop, i) => {
-        drop.visible = !rig && age !== null && age < 0.81;
+        drop.visible = age !== null && age < 0.81;
         if (!drop.visible) return;
         const a = i * 2.4,
           r = age * (1.5 + (i % 4) * 0.6),
           h = age * (4 + (i % 3) * 0.55) - 6 * age * age;
         drop.position.set(p.splashX + Math.cos(a) * r, -p.waterDrop + h, Math.sin(a) * r);
       });
-      ring.visible = !rig && age !== null && age < 1.4;
+      ring.visible = age !== null && age < 1.4;
       if (ring.visible) {
         ring.position.set(p.splashX, -p.waterDrop + 0.11, 0);
         ring.scale.setScalar(0.25 + age * 1.5);
       }
+      renderer.clear();
       renderer.render(scene, camera);
-      if (rig) {
-        ctx.clearRect(0, 0, width, height);
-        return viewport;
-      }
+      vectors.update(s, dt);
+      vectors.render(renderer, camera);
       const graphs = graphBox.getBoundingClientRect();
       const avoid = [bar, footer, tools, ...document.querySelectorAll('details[open] .menu')].map((el) => {
         const b = el.getBoundingClientRect();
         return { x: b.left, y: b.top, r: b.right, b: b.bottom };
       });
-      const foot = project(hero.position.x, hero.position.y, 0),
-        ppm = height / (2 * half);
-      const heroBox = {
-        x: foot.x - ppm * 1.39,
-        r: foot.x + ppm * 1.74,
-        y: foot.y - ppm * 3.48,
-        b: foot.y + ppm * 0.38,
-      };
-      if (m.phase === 'fall' && slope) {
-        heroBox.b += ppm * 3;
-        heroBox.x -= ppm * 2;
-        heroBox.r += ppm * 2;
-      }
-      drawHUD(ctx, viewport, s, avoid, heroBox, graphs);
+      drawHUD(ctx, viewport, s, avoid, graphs, vectors);
       return viewport;
     }
     return { resize, render };
   }
   return { createScene };
-})(THREE, DefisModels, DefisHero, DefisOverlay);
+})(THREE, DefisModels, DefisHero, DefisOverlay, DefisVectors);
