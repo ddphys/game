@@ -153,8 +153,14 @@ window.DefisScene = (function (
     function intersect(px, py, plane) {
       mouse.set((2 * px) / width - 1, 1 - (2 * py) / height);
       ray.setFromCamera(mouse, camera);
-      const p = ray.ray.intersectPlane(plane, temp);
-      return p ? { x: p.x, y: p.y, z: p.z } : null;
+      // Пересекаем всю прямую взгляда, а не луч: у ортокамеры при сильном повороте и отдалении
+      // начало луча оказывается за плоскостью, и луч её «не видит».
+      const { origin, direction } = ray.ray;
+      const den = plane.normal.dot(direction);
+      if (Math.abs(den) < 1e-6) return null;
+      const t = -plane.distanceToPoint(origin) / den;
+      temp.copy(origin).addScaledVector(direction, t);
+      return { x: temp.x, y: temp.y, z: temp.z };
     }
     const viewport = {
       project,
@@ -347,7 +353,9 @@ window.DefisScene = (function (
       camera.updateMatrixWorld();
       const lowerLeft = viewport.world(10, height / 2),
         upperRight = viewport.world(width - 10, bar.offsetHeight + 25);
-      viewport.bounds = { left: Math.max(end - 1.5, lowerLeft.x), right: upperRight.x, top: upperRight.y };
+      // Если угол экрана не попал в плоскость сцены, оставляем прежние границы, а не роняем кадр.
+      if (lowerLeft && upperRight)
+        viewport.bounds = { left: Math.max(end - 1.5, lowerLeft.x), right: upperRight.x, top: upperRight.y };
       time.value = s.animTime;
       lake.position.y = -p.waterDrop;
       actor.visible = m.phase !== 'splashed';
