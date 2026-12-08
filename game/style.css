@@ -19,7 +19,7 @@ p {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: linear-gradient(#97cbd5, #dfede0 58%, #e8e6d8);
+  background: linear-gradient(#8cc6dd, #c6e2e6 45%, #e6f1ec 75%, #f1efe2);
 }
 canvas {
   position: absolute;

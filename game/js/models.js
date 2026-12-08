@@ -7,6 +7,17 @@ window.DefisModels = (function (T) {
   const rockGeo = new T.IcosahedronGeometry(1, 0);
   const pineGeo = new T.ConeGeometry(1, 1, 7);
   const discGeo = new T.CylinderGeometry(1, 1, 1, 16);
+  // Общие карты сверху (их рисует DefisRender.bakeGroundMaps): берег для воды и высоты для AO земли.
+  // groundBounds — (minX, minZ, ширина, глубина) области карты, groundRange — (minY, диапазон высот).
+  const ground = {
+    uniforms: {
+      groundShore: { value: null },
+      groundHeight: { value: null },
+      groundBounds: { value: new T.Vector4(-46, -30, 100, 44) },
+      groundRange: { value: new T.Vector2(-4, 14) },
+      groundReady: { value: 0 },
+    },
+  };
   function mat(color) {
     if (!materials.has(color))
       materials.set(color, new T.MeshStandardMaterial({ color, flatShading: true, roughness: 0.84 }));
@@ -226,7 +237,9 @@ window.DefisModels = (function (T) {
   function disposeIsland(root) {
     root.traverse((o) => {
       if (o.isInstancedMesh) o.dispose();
-      if (o.geometry?.getAttribute('color')) {
+      // Материал запечённого меша общий для всех островов — освобождаем только геометрию.
+      if (o.userData.baked) o.geometry.dispose();
+      else if (o.geometry?.getAttribute('color')) {
         o.geometry.dispose();
         o.material.dispose();
       }
@@ -243,28 +256,70 @@ window.DefisModels = (function (T) {
     }
     const shades = [];
     for (let i = 0; i < verts.count; i++) {
-      const depth = 0.5 + 0.5 * Math.sin(verts.getX(i) * 0.21 + verts.getZ(i) * 0.36);
-      const k = 0.94 + 0.05 * depth + 0.015 * Math.sin(i * 15.23);
-      shades.push(k, k, 0.97 * k);
+      const k = 0.96 + 0.04 * Math.sin(i * 15.23);
+      shades.push(k, k, k);
     }
     geo.setAttribute('color', new T.Float32BufferAttribute(shades, 3));
     const material = new T.MeshStandardMaterial({
-      color: '#48b8be',
+      color: '#ffffff',
       vertexColors: true,
       flatShading: true,
-      roughness: 0.48,
+      roughness: 0.42,
       metalness: 0.04,
     });
     const time = { value: 0 };
+    const tint = (hex) => ({ value: new T.Color(hex) });
     material.onBeforeCompile = (shader) => {
-      shader.uniforms.waveTime = time;
+      Object.assign(shader.uniforms, ground.uniforms, {
+        waveTime: time,
+        deepColor: tint('#1e93ad'),
+        shallowColor: tint('#5fdccf'),
+        rimColor: tint('#c4f6ea'),
+        foamColor: tint('#f6fffc'),
+      });
       shader.vertexShader =
-        'uniform float waveTime;\n' +
+        'uniform float waveTime;\nvarying vec2 vLakeXZ;\n' +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
-          '#include <begin_vertex>\n transformed.y += .082*sin(position.x*.8+waveTime*1.6+position.z*.58)+.065*cos(position.z*1.1-waveTime);',
+          `#include <begin_vertex>
+transformed.y += .082*sin(position.x*.8+waveTime*1.6+position.z*.58)+.065*cos(position.z*1.1-waveTime);
+vLakeXZ = (modelMatrix * vec4(transformed, 1.0)).xz;`,
+        );
+      // Вода по карте берега: land = 0,5 у самой кромки и спадает к 0 вдали.
+      // Мелко — светлая бирюза, глубоко — насыщенная; у кромки светлая полоса и пена.
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform float waveTime;
+uniform sampler2D groundShore;
+uniform vec4 groundBounds;
+uniform vec3 deepColor, shallowColor, rimColor, foamColor;
+varying vec2 vLakeXZ;
+float shoreLand() { return texture2D(groundShore, (vLakeXZ - groundBounds.xy) / groundBounds.zw).r; }`,
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+float land = shoreLand();
+diffuseColor.rgb *= mix(deepColor, shallowColor, smoothstep(0.0, 0.42, land));`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `#include <opaque_fragment>
+{
+  float wobble = sin(vLakeXZ.x * 1.9 + waveTime * 1.3) * sin(vLakeXZ.y * 2.4 - waveTime * 0.9);
+  float rim = smoothstep(0.2, 0.42, land);
+  float foam = smoothstep(0.415, 0.44, land + 0.025 * wobble);
+  // Полосы прибоя бегут к берегу и тают на глубине.
+  float surf = smoothstep(0.82, 0.97, sin(land * 46.0 - waveTime * 1.7 + wobble))
+             * smoothstep(0.1, 0.3, land) * (1.0 - foam);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, rimColor, 0.4 * rim);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, foamColor, max(0.92 * foam, 0.45 * surf));
+}`,
         );
     };
+    material.customProgramCacheKey = () => 'defis-lake';
     const lake = mesh(scene, geo, material, 5, -2.6, 18);
     lake.castShadow = false;
     const foam = group(scene);
@@ -273,7 +328,7 @@ window.DefisModels = (function (T) {
         z = -14 + ((i * 7.413) % 31);
       if (x > -15 && x < 21 && z > -7 && z < 4.6) continue;
       const w = 0.34 + 0.7 * Math.abs(Math.sin(8 * i));
-      const fleck = box(foam, '#99dfe0', x, -2.48, z, w, 0.014, 0.075);
+      const fleck = box(foam, '#a9e6e4', x, -2.48, z, w, 0.014, 0.075);
       fleck.rotation.y = 0.14 * Math.sin(i);
       fleck.castShadow = false;
     }
@@ -281,20 +336,44 @@ window.DefisModels = (function (T) {
 
     return { lake, time };
   }
+  // Дальние горы: светлые и мягкие, без резких теней — фон не спорит с героем.
   function backdrop(scene) {
+    const g = group(scene);
+    // Воздушная перспектива: свет и тени гор наполовину растворены в дымке неба.
+    const haze = { value: new T.Color('#cfe4ec') };
+    const far = new Map();
+    const farMat = (color) => {
+      if (far.has(color)) return far.get(color);
+      const m = new T.MeshStandardMaterial({ color, flatShading: true, roughness: 0.9 });
+      m.onBeforeCompile = (shader) => {
+        shader.uniforms.haze = haze;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform vec3 haze;')
+          .replace(
+            '#include <opaque_fragment>',
+            '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, haze, 0.42);',
+          );
+      };
+      m.customProgramCacheKey = () => 'defis-far';
+      far.set(color, m);
+      return m;
+    };
     for (const [x, z, w, h, c] of [
-      [-25, -17, 12, 6, '#8aaeb4'],
-      [-9, -19, 14, 4.8, '#a5c6c8'],
-      [1, -20, 10, 5.7, '#92b5b8'],
-      [20, -19, 14, 4.8, '#a7c2c3'],
-      [35, -17, 13, 5.6, '#a1c0c1'],
+      [-25, -18, 12, 4.6, '#7fa9bd'],
+      [-9, -20, 14, 3.8, '#93b8c6'],
+      [1, -21, 10, 4.4, '#84abbe'],
+      [20, -20, 14, 3.9, '#96b9c6'],
+      [35, -18, 13, 4.4, '#8bb1c2'],
     ]) {
-      const base = mesh(scene, pineGeo, c, x, h / 2 - 3, z, w, h, w * 0.52);
-      base.castShadow = false;
+      mesh(g, pineGeo, farMat(c), x, h / 2 - 3, z, w, h, w * 0.52);
       // Шапка чуть шире горы: при той же крутизне склоны совпадали и мерцали (z-fighting).
-      const cap = mesh(scene, pineGeo, '#e1edeb', x, h * 0.8 - 3, z, w * 0.44, h * 0.4, w * 0.52 * 0.44);
-      cap.castShadow = false;
+      mesh(g, pineGeo, farMat('#eef5f3'), x, h * 0.8 - 3, z, w * 0.44, h * 0.4, w * 0.52 * 0.44);
     }
+    g.traverse((o) => {
+      o.castShadow = false;
+      o.receiveShadow = false;
+    });
+    return g;
   }
   return {
     mesh,
@@ -308,5 +387,6 @@ window.DefisModels = (function (T) {
     backdrop,
     puck,
     sled,
+    ground,
   };
 })(THREE);
