@@ -538,11 +538,11 @@ window.DefisHero = (function (T) {
       }
       P.hand[0] = add([-0.78, 0.8 + 0.06 * Math.cos(ph), 0.12], f, -Math.sin(ph) * 0.24);
       // Клюшка: несёт низко → замах за плечо → удар по шайбе в конце разбега.
-      P.stickA = lerp(lerp(0.5, -2.25, wind), 0.62, strike);
+      P.stickA = lerp(lerp(0.5, -2.0, wind), 0.62, strike);
       P.hand[1] = [
         lerp(lerp(0.76, 0.56, wind), 0.86, strike),
         lerp(lerp(0.68, 1.5, wind), 0.62, strike),
-        lerp(lerp(0.34, 0.22, wind), 0.4, strike),
+        lerp(lerp(0.34, 0.5, wind), 0.4, strike),
       ];
       P.elbow[1] = [lerp(0.3, 0.9, wind), -0.2, -0.6];
       P.look = [1, -0.45];
