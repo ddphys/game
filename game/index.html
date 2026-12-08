@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e7f2ef" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <title>Механика на льду</title>
+  </head>
+  <body>
+    <main id="game-app">
+      <canvas id="game-canvas" aria-label="Игровая диорама"></canvas>
+      <canvas id="hud" aria-hidden="true"></canvas>
+      <header class="glass bar">
+        <h1><i class="emblem" aria-hidden="true"></i><span id="game-title">Механика на льду</span></h1>
+        <div class="switch" role="group" aria-label="Сцена">
+          <button id="btn-scene-ice" class="active">Лёд</button><button id="btn-scene-slope">Горка</button>
+        </div>
+        <button id="btn-sandbox" aria-pressed="false">Свободный режим</button>
+      </header>
+      <section class="tools experiment-control" aria-label="Слои и цель">
+        <details class="glass" id="layers">
+          <summary>Слои физики</summary>
+          <div class="menu">
+            <button id="toggle-kinematics" aria-pressed="true">Кинематика</button>
+            <button id="toggle-dynamics" aria-pressed="false">Динамика</button>
+            <button disabled>Импульс <small>скоро</small></button
+            ><button disabled>Энергия <small>скоро</small></button>
+          </div>
+        </details>
+        <details class="glass" id="goals">
+          <summary id="current-goal">Попади в зону</summary>
+          <div class="menu">
+            <button data-goal="zone">Попади в зону</button
+            ><button data-goal="edge">Не упади в воду</button>
+            <button data-goal="guess">Угадай и проверь</button>
+          </div>
+        </details>
+      </section>
+      <div
+        id="graphs"
+        class="experiment-control"
+        role="img"
+        aria-label="Графики пути и скорости от времени"
+      ></div>
+      <footer>
+        <div class="status experiment-control">
+          <strong id="goal-result" role="status"></strong><span id="goal-hint"></span>
+        </div>
+        <div class="status sandbox-control" id="sandbox-hint"></div>
+        <div class="glass dock">
+          <div class="row experiment-control">
+            <button id="btn-start" class="primary">Запуск</button
+            ><button id="btn-pause" disabled>Пауза</button><button id="btn-reset">Сброс</button>
+            <div class="switch speeds" role="group" aria-label="Скорость времени">
+              <button data-speed="1">×1</button><button data-speed="0.5">×0,5</button
+              ><button data-speed="0.25">×0,25</button>
+            </div>
+            <button id="settings" aria-expanded="false" aria-controls="sliders-container">Параметры</button>
+          </div>
+          <div class="row sandbox-control">
+            <button id="btn-sandbox-pause">Пауза</button><button id="btn-sandbox-reset"></button>
+          </div>
+          <div id="sliders-container" class="experiment-control" hidden></div>
+        </div>
+        <span class="keys">Пробел — старт / пауза · R — сброс</span>
+      </footer>
+      <p id="load-state" role="status">Загрузка диорамы… Для игры нужна поддержка WebGL.</p>
+    </main>
+    <script src="vendor/three-0.160.1.min.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/hero.js"></script>
+    <script src="js/hud.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

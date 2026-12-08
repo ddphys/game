@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Проверки физики</title
+  ><link rel="icon" href="data:," />
+  <style>
+    body {
+      font: 17px/1.5 system-ui;
+      background: #eff6f2;
+      color: #193e44;
+      max-width: 48rem;
+      margin: 3rem auto;
+      padding: 0 1rem;
+    }
+    li {
+      padding: 0.4rem 0.7rem;
+      margin: 0.3rem 0;
+      background: white;
+      border-left: 5px solid #258057;
+    }
+    li.fail {
+      border-color: #b83d34;
+    }
+    a {
+      color: #155d59;
+    }
+  </style>
+  <h1>Проверки физики</h1>
+  <p id="total" role="status"></p>
+  <ol id="results"></ol>
+  <a href="index.html">К опытам</a>
+  <script src="js/physics.js"></script>
+  <script>
+    'use strict';
+    const P = DefisPhysics,
+      g = P.G,
+      alpha = Math.PI / 6,
+      mu = 0.2,
+      d = 8,
+      v0 = 6;
+    const ice = (opts) => P.buildMotionPlan({ scene: 'ice', useDynamics: true, v0, muIce: mu, ...opts });
+    const slope = (opts) =>
+      P.buildMotionPlan({ scene: 'slope', useDynamics: true, alpha, d, muSlope: mu, muIce: mu, ...opts });
+    const near = (a, b) => Math.abs(a - b) < 1e-8;
+    const i = ice(),
+      s = slope(),
+      a = g * (Math.sin(alpha) - mu * Math.cos(alpha));
+    const stuck = slope({ muSlope: Math.tan(alpha) }),
+      heavy = slope({ mass: 5 }),
+      fall = ice({ v0: 12 }),
+      goals = { zoneStart: 8, zoneEnd: 12, guessIceX: 9, bestIceX: null };
+    const checks = [
+      ['Путь торможения на льду', near(i.stopIceX, (v0 * v0) / (2 * mu * g))],
+      ['Время торможения на льду', near(i.totalTime, v0 / (mu * g))],
+      ['Ускорение вдоль склона', near(s.a1, a)],
+      ['Скорость у подножия', near(P.evaluateMotion(s, s.tSlopeEnd).speed, Math.sqrt(2 * a * d))],
+      [
+        'Покой при равенстве и превышении порога',
+        stuck.isStuck &&
+          slope({ muSlope: Math.tan(alpha) + 0.01 }).isStuck &&
+          P.evaluateMotion(stuck, 2).speed === 0,
+      ],
+      [
+        'Сила трения покоя уравновешивает составляющую тяжести',
+        near(P.computeForces(stuck, 'stuck').fTr, stuck.params.mass * g * Math.sin(alpha)),
+      ],
+      [
+        'Масса меняет силы пропорционально',
+        near(P.computeForces(heavy, 'slope').N / P.computeForces(s, 'slope').N, 5 / s.params.mass),
+      ],
+      [
+        'Траектория и время одинаковы при разной массе',
+        near(s.totalTime, heavy.totalTime) &&
+          [0, 0.5, s.tSlopeEnd, s.totalTime].every((t) =>
+            ['worldX', 'worldY', 'speed'].every((k) =>
+              near(P.evaluateMotion(s, t)[k], P.evaluateMotion(heavy, t)[k]),
+            ),
+          ),
+      ],
+      [
+        'Шайба останавливается ровно на краю',
+        !ice({ v0: Math.sqrt(2 * mu * g * i.iceLength) }).fallsInWater,
+      ],
+      [
+        'За краем начинается свободное падение',
+        fall.fallsInWater &&
+          P.evaluateMotion(fall, fall.tIceEnd + 0.1).phase === 'fall' &&
+          near(P.evaluateMotion(fall, fall.tIceEnd + 0.1).worldY, (-g * 0.1 * 0.1) / 2),
+      ],
+      [
+        'Координаты приводнения',
+        near(fall.splashX, fall.iceLength + fall.vEdge * Math.sqrt((2 * fall.waterDrop) / g)) &&
+          near(P.evaluateMotion(fall, fall.totalTime).worldY, -fall.waterDrop),
+      ],
+      [
+        'Ручное ускорение при выключенной динамике',
+        near(slope({ useDynamics: false, useKinematics: true, aSlopeManual: 1.7 }).a1, 1.7),
+      ],
+      [
+        'Трение по умолчанию при выключенных слоях',
+        near(ice({ useDynamics: false, useKinematics: false }).aIceMag, P.DEFAULTS.muIceDefault * g),
+      ],
+      [
+        'При обоих слоях силы определяют ускорение',
+        near(slope({ useKinematics: true, aSlopeManual: 1 }).a1, a),
+      ],
+      [
+        'Метки стробоскопа совпадают с точными положениями',
+        P.getStrobePoints(s, 2).every(
+          (pt, k) => near(pt.t, k * 0.5) && near(pt.worldX, P.evaluateMotion(s, pt.t).worldX),
+        ),
+      ],
+      [
+        'График включает переход со склона на лёд',
+        P.sampleGraphSeries(s, s.totalTime).some((pt) => near(pt.t, s.tSlopeEnd) && near(pt.x, d)),
+      ],
+      [
+        'Три цели и падение',
+        ['zone', 'edge', 'guess'].every(
+          (key) =>
+            P.evaluateGoal(i, key, goals).outcome === 'win' &&
+            P.evaluateGoal(fall, key, goals).outcome === 'water',
+        ),
+      ],
+    ];
+    for (const [name, ok] of checks) {
+      const item = document.createElement('li');
+      item.className = ok ? 'pass' : 'fail';
+      item.textContent = (ok ? '✓ ' : '✗ ') + name;
+      document.querySelector('#results').append(item);
+    }
+    document.querySelector('#total').textContent =
+      'Пройдено ' + checks.filter((c) => c[1]).length + ' из ' + checks.length;
+  </script>
+</html>
