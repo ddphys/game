@@ -1,27 +1,33 @@
 'use strict';
 window.DefisScene = (function (
   T,
-  { mesh, group, box, ball, buildIsland, batchStatic, disposeIsland, makeLake, backdrop, puck, sled },
+  { mesh, group, box, ball, buildIsland, batchStatic, disposeIsland, makeLake, backdrop, puck, sled, ground },
   { makeHero },
   { drawHUD },
   { createVectors },
+  { createPipeline, bakeGroundMaps },
+  { bakeStatic, bakeAO },
 ) {
   function createScene(canvas) {
     const renderer = new T.WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: true,
+      alpha: false,
       powerPreference: 'high-performance',
     });
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
-    renderer.setClearColor(0, 0);
+    renderer.setClearColor('#dcecea', 1);
     renderer.autoClear = false;
+    const pipeline = createPipeline(renderer);
     const vectors = createVectors();
     const scene = new T.Scene(),
       camera = new T.OrthographicCamera(-20, 20, 12, -12, 0.1, 180);
-    scene.fog = new T.Fog('#c4ddde', 52, 93);
-    const sun = new T.DirectionalLight('#fff1d7', 2.25);
+    // Небо — мягкий вертикальный градиент на весь кадр; дымка у горизонта того же цвета.
+    scene.background = skyTexture();
+    scene.fog = new T.Fog('#dcecec', 54, 108);
+    // Тёплое солнце и холодный рассеянный свет неба: тени получаются голубоватыми.
+    const sun = new T.DirectionalLight('#ffe7c7', 2.45);
     sun.position.set(-5, 23, 12);
     sun.target.position.set(6, 0, 0);
     sun.castShadow = true;
@@ -30,9 +36,10 @@ window.DefisScene = (function (
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.normalBias = 0.025;
     sun.shadow.bias = -0.00022;
-    scene.add(sun, sun.target, new T.HemisphereLight('#f1fcff', '#ba9b80', 1.85));
+    scene.add(sun, sun.target, new T.HemisphereLight('#d8ecff', '#b59a84', 1.9));
     const { lake, time } = makeLake(scene);
-    backdrop(scene);
+    // Слой 1 — то, что попадает на карты сверху (берег и высоты): остров и горы.
+    backdrop(scene).traverse((o) => o.layers.enable(1));
     const actor = group(scene),
       puckModel = puck(actor),
       sledModel = sled(actor);
@@ -172,8 +179,7 @@ window.DefisScene = (function (
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(width, height, false);
+      pipeline.setSize(width, height, dpr);
       hud.width = Math.round(width * dpr);
       hud.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -266,7 +272,10 @@ window.DefisScene = (function (
       },
       { passive: false },
     );
-    let follow = 0;
+    let follow = 0,
+      focusY = 0.5,
+      lastRebuild = -1e9,
+      aoTimer = 0;
     function render(s, dt) {
       const p = s.plan,
         m = s.motion,
@@ -275,7 +284,15 @@ window.DefisScene = (function (
       if (terrainKey !== key) {
         if (island) disposeIsland(island);
         island = buildIsland(scene, p);
-        batchStatic(island);
+        // Пока тянут ползунок, остров перестраивается часто — AO досчитываем после паузы.
+        const now = performance.now(),
+          busy = now - lastRebuild < 400;
+        lastRebuild = now;
+        const merged = bakeStatic(island, !busy);
+        clearTimeout(aoTimer);
+        if (busy) aoTimer = setTimeout(() => merged.parent && bakeAO(merged), 300);
+        island.traverse((o) => o.layers.enable(1));
+        bakeGroundMaps(renderer, scene, ground, -p.waterDrop);
         terrainKey = key;
         framed = false;
       }
@@ -373,8 +390,15 @@ window.DefisScene = (function (
         ring.position.set(p.splashX, -p.waterDrop + 0.11, 0);
         ring.scale.setScalar(0.25 + age * 1.5);
       }
-      renderer.clear();
-      renderer.render(scene, camera);
+      // Полоса резкости тилт-шифта следует за телом (плавно, без рывков).
+      const body = project(m.worldX, m.worldY + 0.6);
+      const bodyY = T.MathUtils.clamp(0.5 + 0.6 * (0.5 - body.y / height), 0.38, 0.62);
+      focusY = framed && dt > 0 ? focusY + (bodyY - focusY) * (1 - Math.exp(-dt * 3)) : bodyY;
+      pipeline.render(scene, camera, dt, {
+        focusY,
+        pixelWorld: (camera.top - camera.bottom) / height,
+        focusHalf: aim.name === 'side' ? 0.3 : 0.24,
+      });
       vectors.update(s, dt);
       vectors.render(renderer, camera);
       const graphs = graphBox.getBoundingClientRect();
@@ -385,7 +409,24 @@ window.DefisScene = (function (
       drawHUD(ctx, viewport, s, avoid, graphs, vectors);
       return viewport;
     }
+    window.DefisRenderInfo = () => ({ ...pipeline.info(), bakeMs: island?.userData.bakeMs });
     return { resize, render };
   }
+  function skyTexture() {
+    const c = document.createElement('canvas');
+    c.width = 2;
+    c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#8cc6dd');
+    grad.addColorStop(0.45, '#c6e2e6');
+    grad.addColorStop(0.75, '#e6f1ec');
+    grad.addColorStop(1, '#f1efe2');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 2, 256);
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
   return { createScene };
-})(THREE, DefisModels, DefisHero, DefisOverlay, DefisVectors);
+})(THREE, DefisModels, DefisHero, DefisOverlay, DefisVectors, DefisRender, DefisBake);
