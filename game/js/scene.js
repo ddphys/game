@@ -312,9 +312,8 @@ window.DefisScene = (function (
       framed = true;
       const turn = 1 - Math.exp(-dt * 10);
       for (const k of ['yaw', 'pitch', 'zoom', 'panX', 'panY']) view[k] += (aim[k] - view[k]) * turn;
-      // Живой макет: еле заметное покачивание в исходном виде, лёгкий доворот вслед движению.
-      const sway = aim.name === 'model' && !drag ? 0.03 * Math.sin(s.animTime * 0.35) : 0;
-      const yaw = view.yaw + sway + (aim.name === 'side' ? 0 : 0.1 * follow),
+      // Лёгкий доворот вслед движению; в покое камера неподвижна, чтобы ничего не дрожало.
+      const yaw = view.yaw + (aim.name === 'side' ? 0 : 0.1 * follow),
         pitch = view.pitch - (aim.name === 'side' ? 0 : 0.06 * follow);
       const cx = lookX + view.panX,
         cy = lookY + view.panY;
