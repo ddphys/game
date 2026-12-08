@@ -910,7 +910,7 @@ window.DefisHero = (function (T) {
       dotGeo = new T.SphereGeometry(1, 12, 8);
     const lidUGeo = new T.SphereGeometry(1, 16, 6, 0, TAU, 0, Math.PI * 0.6);
     const lidLGeo = new T.SphereGeometry(1, 16, 6, 0, TAU, Math.PI * 0.4, Math.PI * 0.6);
-    const EYE = { x: 0.215, y: 1.3, rx: 0.188, ry: 0.228, rz: 0.12 };
+    const EYE = { x: 0.225, y: 1.28, rx: 0.205, ry: 0.25, rz: 0.125 };
     const eyeMat = smoothMat(COLOR.eye),
       pupilMat = smoothMat(COLOR.pupil, { roughness: 0.2 }),
       glintMat = new T.MeshBasicMaterial({ color: '#ffffff' }),
@@ -922,13 +922,13 @@ window.DefisHero = (function (T) {
       white.scale.set(EYE.rx, EYE.ry, EYE.rz);
       const pupil = new T.Group();
       const iris = new T.Mesh(eyeGeo, pupilMat);
-      iris.scale.set(0.115, 0.145, 0.04);
+      iris.scale.set(0.126, 0.158, 0.042);
       const g1 = new T.Mesh(dotGeo, glintMat);
       g1.scale.set(0.028, 0.032, 0.012);
-      g1.position.set(0.028, 0.042, 0.03);
+      g1.position.set(0.031, 0.046, 0.032);
       const g2 = new T.Mesh(dotGeo, glintMat);
       g2.scale.set(0.013, 0.015, 0.008);
-      g2.position.set(-0.026, -0.04, 0.03);
+      g2.position.set(-0.029, -0.044, 0.032);
       pupil.add(iris, g1, g2);
       // Веко поворачивается внутри «растянутого» пространства глаза и всегда лежит на его поверхности.
       const lidPivot = new T.Group(),
@@ -936,6 +936,8 @@ window.DefisHero = (function (T) {
       lidShape.scale.set(EYE.rx * 1.07, EYE.ry * 1.07, EYE.rz * 1.24);
       const upPivot = new T.Group(),
         loPivot = new T.Group();
+      // Сначала закрытие (вокруг x), затем наклон (вокруг оси взгляда) — оба внутри пространства глаза.
+      upPivot.rotation.order = loPivot.rotation.order = 'ZYX';
       upPivot.add(new T.Mesh(lidUGeo, lidMat));
       loPivot.add(new T.Mesh(lidLGeo, lidMat));
       lidShape.add(upPivot, loPivot);
@@ -944,7 +946,7 @@ window.DefisHero = (function (T) {
       return { g, pupil, upPivot, loPivot, lidPivot, s };
     });
     // Рот: «дефис» — тонкая трубка, изгиб которой меняется по настроению; под ним открытый рот и язык.
-    const MOUTH_Y = 1.075;
+    const MOUTH_Y = 1.02;
     const mouth = onSurface(new T.Group(), 0, MOUTH_Y, -0.004);
     const LINE_N = 12,
       LINE_R = 6;
@@ -991,7 +993,7 @@ window.DefisHero = (function (T) {
     }
     const blushMat = new T.MeshBasicMaterial({ color: COLOR.blush, transparent: true, opacity: 0.4, depthWrite: false });
     const blushes = SIDES.map((s) => {
-      const m = onSurface(new T.Mesh(new T.CircleGeometry(0.075, 12), blushMat), s * 0.38, 1.13, -0.008);
+      const m = onSurface(new T.Mesh(new T.CircleGeometry(0.075, 12), blushMat), s * 0.41, 1.04, -0.008);
       m.scale.set(1.15, 0.7, 1);
       return m;
     });
@@ -1019,6 +1021,60 @@ window.DefisHero = (function (T) {
     body.bind(new T.Skeleton(bones));
     dome.bind(new T.Skeleton(hatBones));
     for (const o of [line, open, tongue, ohMouth, tear, ...blushes]) o.castShadow = false;
+
+    // ---- Полупрозрачность (на горке при включённой «Динамике»: стрелки сил приложены к санкам) ----
+    // Двухпроходная схема без артефактов сортировки: сначала каждая часть героя пишет только глубину,
+    // затем рисуется цветом поверх ровно этой глубины. Видна лишь ближняя к камере поверхность:
+    // внутренние грани, задняя половина глаз и макушка под шапкой не просвечивают, контуры рендера сохраняются.
+    const ghost = { k: 0, parts: [] };
+    // Лицо остаётся почти непрозрачным: так Дефис читается, даже когда сквозь тело видны санки и стрелки.
+    const faceMats = [eyeMat, pupilMat, glintMat, mouthMat, tongue.material];
+    {
+      const depthMat = new T.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 1 });
+      const meshes = [];
+      root.traverse((o) => {
+        if (o.isMesh && !blushes.includes(o)) meshes.push(o);
+      });
+      for (const o of meshes) {
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        let twin;
+        if (o.isSkinnedMesh) {
+          twin = new T.SkinnedMesh(o.geometry, depthMat);
+          twin.bind(o.skeleton, o.bindMatrix);
+        } else twin = new T.Mesh(o.geometry, depthMat);
+        twin.frustumCulled = false;
+        twin.visible = false;
+        twin.renderOrder = 20;
+        twin.position.copy(o.position);
+        twin.quaternion.copy(o.quaternion);
+        twin.scale.copy(o.scale);
+        o.parent.add(twin);
+        ghost.parts.push({ o, twin, mats, base: mats.map((m) => ({ transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, side: m.side })) });
+      }
+      depthMat.transparent = true; // в общий список полупрозрачных, раньше цветного прохода (renderOrder 20 < 21)
+    }
+    function setGhost(k) {
+      ghost.k = k;
+      const on = k > 0.01;
+      for (const p of ghost.parts) {
+        p.twin.visible = on && p.o.visible;
+        if (on) {
+          p.twin.position.copy(p.o.position);
+          p.twin.quaternion.copy(p.o.quaternion);
+          p.twin.scale.copy(p.o.scale);
+        }
+        p.o.renderOrder = on ? 21 : 0;
+        p.mats.forEach((m, i) => {
+          const b = p.base[i];
+          const tr = on || b.transparent;
+          if (m.transparent !== tr) m.needsUpdate = true;
+          m.transparent = tr;
+          m.opacity = b.opacity * (1 - (faceMats.includes(m) ? 0.05 : 0.38) * k);
+          m.depthWrite = on ? false : b.depthWrite;
+          if (bodyMats.includes(m)) m.side = on ? T.FrontSide : b.side;
+        });
+      }
+    }
 
     // ---------- Состояние анимации ----------
     const dyn = {
@@ -1223,7 +1279,8 @@ window.DefisHero = (function (T) {
         e.pupil.scale.setScalar(Q.pupil);
         e.upPivot.rotation.x = lidU < 0.01 ? -2.2 : lerp(-1.75, 1.2, lidU);
         e.loPivot.rotation.x = Q.lidL < 0.01 ? 2.2 : lerp(1.75, -1.1, Q.lidL);
-        e.lidPivot.rotation.z = -e.s * Q.lidTilt;
+        e.upPivot.rotation.z = -e.s * Q.lidTilt;
+        e.loPivot.rotation.z = -0.5 * e.s * Q.lidTilt;
       }
       shapeMouth(Q.mouthW, Q.curl, Q.oh);
       open.visible = Q.grin > 0.02;
@@ -1244,9 +1301,14 @@ window.DefisHero = (function (T) {
         tear.scale.set(0.035, 0.05, 0.025);
       } else if (tear.visible) {
         const u = (clock % 1.6) / 1.6;
-        tear.position.set(0.29 + 0.03 * u, 1.18 - 0.22 * u - HEAD_Y, surfZ(0.3, 1.18 - 0.22 * u) + 0.02);
+        tear.position.set(0.34 + 0.03 * u, 1.07 - 0.2 * u - HEAD_Y, surfZ(0.35, 1.07 - 0.2 * u) + 0.02);
         tear.scale.set(0.028, 0.04, 0.02).multiplyScalar(u < 0.1 ? u * 10 : 1);
       }
+      // Плавное включение полупрозрачности (≈0,3 с).
+      const ghostTarget = !ice && state.useDynamics ? 1 : 0;
+      let gk = ghost.k + (ghostTarget - ghost.k) * (dt > 0 ? Math.min(1, dt * 7) : 1);
+      if (Math.abs(ghostTarget - gk) < 0.01) gk = ghostTarget;
+      if (gk > 0 || ghost.k > 0) setGhost(gk);
       return root;
     };
   }
