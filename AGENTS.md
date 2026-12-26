@@ -1,90 +1,90 @@
-# game: правила для ИИ
+# Game agent instructions
 
-<!-- Общий блок: одинаков во всех репозиториях. Меняется только во всех сразу. -->
-## Когда применять
+<!-- Shared block. Keep identical across repositories. Change everywhere together. -->
+## Scope
 
-Эти правила — для работы с файлами репозитория. В обычном разговоре или консультации просто ответь на вопрос. Просьба объяснить не даёт права менять файлы.
+Apply these rules to repository file work. For conversation or advice, answer the question. A request for an explanation does not authorize edits.
 
-## Начало задачи
+## Start
 
-1. Прочитай `STATE.md` и раздел «Про этот проект».
-2. Если задача относится к направлению с планом в `docs/`, прочитай план.
-3. Сохраняй чужие незавершённые правки. `docs/archive/` и длинную историю открывай только по конкретному вопросу.
+1. Read `STATE.md` and “This project”.
+2. Read the relevant plan in `docs/` if available.
+3. Preserve others' unfinished changes. Consult `docs/archive/` and extensive history only for specific questions.
 
-## Состояние проекта (STATE.md)
+## Project status (STATE.md)
 
-В корне репозитория лежит `STATE.md` — короткая сводка «где мы сейчас». Файл есть всегда, даже если работы нет.
+Always keep a short `STATE.md` at the root, even when idle.
 
-**В начале задачи.** Сравни коммит из строки «Актуально на» с последними коммитами `main`. Если после него были изменения, сначала сверь сводку с ними и только потом опирайся на неё. Если сводка расходится с файлами, ветками или PR, скажи об этом пользователю.
+**At the start**, compare the “Current as of” commit with recent `main` history. Reconcile later changes before relying on the summary. Tell the user if it conflicts with files, branches or PRs.
 
-**В конце сессии, если что-то изменилось.** Обнови `STATE.md` в том же PR, что и работу. Меняй только строки своего направления, чтобы параллельные PR не конфликтовали. Обнови строку «Актуально на».
+**At session end**, if anything changed, update `STATE.md` in the same PR. Refresh “Current as of”. Edit only your workstream's lines to avoid conflicts with parallel PRs.
 
-**Как вести:**
-- До ~40 строк. Подробности — в плане направления, в `STATE.md` только статус, следующий шаг и ссылка.
-- Статусы только из списка: `в работе`, `ждёт решения`, `ждёт внешнего` (сервер, данные, доступ), `отложено`. Завершённое удаляй: история есть в Git и в плане.
-- В разделе «Незавершённое в Git» перечисли открытые PR и ветки с несклеенной работой. Слитые ветки не пиши.
+- Aim for at most 40 lines. Keep details in the plan. Give only status, next step and a link for each workstream.
+- Use only `in progress`, `awaiting decision`, `awaiting external input` (server, data, access) or `deferred`. Remove completed items. Git and plans retain history.
+- Under “Open Git work”, list open PRs and branches with unmerged work. Omit merged branches.
 
-## Предпочтения и ограничения
+## Preferences and constraints
 
-Сохраняй предпочтение как постоянное правило только при явном указании пользователя. Разовую просьбу применяй в её исходных границах. Для временного ограничения укажи, к чему оно относится и при каком событии его пересмотреть. Если старое правило существенно сужает выбор сейчас, покажи его пользователю в момент выбора и назови вариант, который оно исключает. Постоянные решения владельца записывай в таблицу «Договорённости» раздела «Про этот проект».
+Save permanent rules only on explicit user instruction. Keep one-off requests within scope. For temporary constraints, name the scope and review trigger. If an old rule materially limits a current choice, show it to the user at decision time and name the excluded option. Record standing owner decisions under “This project” in “Agreements”.
 
-## Как не повторять ошибки
+## Prevent repeat mistakes
 
-Смотри на цель работы. Например, в объяснении может быть верный ответ, но пропущен шаг, без которого ученик не сможет решить похожую задачу. Такую ошибку лучше заметить на первом примере.
+Check the goal early. A correct explanation may skip a step students need to solve similar problems. Catch that on the first example.
 
-Если ошибка может повториться, разберись в причине и измени то, что к ней привело. Это может быть выбор метода, порядок объяснения, формулировка задания, рисунок или код. Сохрани полезный вывод там, где он пригодится в следующий раз. Если прежнее правило не помогло, уточни его. Для разовой правки отдельное правило не нужно.
+For repeatable mistakes, find and change the cause, whether method, sequence, wording, diagram or code. Record the lesson where it will help next time. Refine ineffective rules. One-off fixes need no new rule.
 
-## Git, проверки и слияние
+## Git, checks and merges
 
-- Ветка от свежего `main` → коммиты → PR в `main`. Напрямую в `main` не пушить.
-- PR создавай сам, не дожидаясь отдельной просьбы: это постоянное указание владельца.
-- При изменении кода или данных выполни проверки из раздела «Про этот проект». При правке только документации проверь изменённые ссылки и `git diff --check`.
-- Когда проверки зелёные (и CI, если он есть), агент сливает PR сам.
-- Правила для ИИ (`AGENTS.md`, `CLAUDE.md`, `docs/prompts/`) агент сливает сам, как и остальные PR.
-- Исключение: PR, меняющие то, что в «Договорённостях» отмечено как решение владельца, сливает только владелец, если он сам не поручил это изменение. Такой PR оставь открытым и сообщи о нём.
-- Если слияние публикует сайт, скажи об этом в отчёте.
-- Различай «сохранено в файлах», «закоммичено» и «на GitHub» (в ветке или в `main`). Если записать в файлы нельзя, дай текст для переноса вручную.
+- Branch from current `main`, commit and open a PR into `main`. Never push directly to `main`.
+- Always open the PR yourself without waiting for a separate request. The owner has authorized this.
+- For code or data, run the checks in “This project”. For docs only, check changed links and run `git diff --check`.
+- Merge your own PR once checks pass, including CI where available. This includes AI instructions (`AGENTS.md`, `CLAUDE.md`, `docs/prompts/`).
+- Only the owner may merge changes to owner decisions in “Agreements” unless the owner specifically commissioned the change. Otherwise leave the PR open and report it. Follow project-specific merge limits below.
+- Report if merging publishes the site.
+- Distinguish saved files, commits and GitHub changes (branch or `main`). If you cannot write files, provide text for manual transfer.
 
-## Личные данные
+## Personal data
 
-Не записывай в файлы, коммиты и PR имена учеников, их ответы, фотографии и секреты.
+Never put student names, answers, photos or secrets in files, commits or PRs.
 
-## Файлы
+## Files
 
-Всё, что попало в Git, остаётся в истории навсегда. Поэтому:
-- Материал храни текстом (Markdown). Схемы и графики — в SVG или кодом.
-- Фото добавляй только сжатыми, до 300 КБ.
-- PDF, сканы, видео и другие крупные файлы в репозиторий не добавляй. Они хранятся на Google Диске владельца, в репозитории — ссылка.
-- Собираемые файлы (например, PDF из текста) не коммить, а собирай из исходников. Исключение — страницы, которые публикуются прямо из репозитория; они названы в «Про этот проект».
-- Уже добавленные крупные файлы не переноси и не вычищай из истории без решения владельца.
+Git history is permanent.
 
-## Команды
+- Store material as Markdown and diagrams and graphs as SVG or code.
+- Compress photos to at most 300 KB before adding them.
+- Keep PDFs, scans, videos and other large files on the owner's Google Drive. Commit links only.
+- Build outputs such as PDFs from source. Commit generated pages only when “This project” identifies them as published directly from the repository.
+- Never move existing large files or purge them from history without an owner decision.
 
-Эти фразы работают с любым ИИ-помощником. Если помощник сам не читает инструкции, попроси его открыть `AGENTS.md` на GitHub.
+## Commands
 
-- **Ревизия проекта** — выполни [ревизию](docs/prompts/project-review.md).
-- **Передача контекста** — режим «Передаю» из [инструкции передачи](docs/prompts/handoff.md).
-- **Принять контекст** — режим «Принимаю» из [той же инструкции](docs/prompts/handoff.md).
-<!-- Конец общего блока -->
+These commands work with any AI assistant. If it does not read instructions automatically, ask it to open `AGENTS.md` on GitHub. Original command aliases remain valid.
 
-## Про этот проект
+- **Project review** (`Ревизия проекта`) — run a [project review](docs/prompts/project-review.md).
+- **Send context** (`Передача контекста`) — use “Send context” in the [handoff guide](docs/prompts/handoff.md).
+- **Accept context** (`Принять контекст`) — use “Accept context” in the [same guide](docs/prompts/handoff.md).
+<!-- End shared block -->
 
-Игра лежит в папке [`game/`](game/README.md): Three.js 0.160.1 (локальная копия в `game/vendor/`), обычные скрипты без сборки, открывается двойным щелчком по `game/index.html`. GitHub Pages пока не включён.
+## This project
 
-Проверки при изменении кода: открыть `game/tests.html` — должно быть «Пройдено 17 из 17»; открыть `game/index.html` — консоль без ошибок, обе сцены и слои работают.
+The game lives in [`game/`](game/README.md). It uses Three.js 0.160.1 (local copy in `game/vendor/`) and classic scripts with no build step. Double-click `game/index.html` to run it. GitHub Pages is not yet enabled.
 
-### Договорённости
+After code changes, open `game/tests.html` and confirm all 17 tests pass (`Пройдено 17 из 17`). Open `game/index.html` and check that the console has no errors and both scenes and the physics layers work.
 
-| Правило | На что распространяется | Когда пересмотреть |
+### Agreements
+
+| Rule | Scope | Revisit |
 | --- | --- | --- |
-| Изменения решений владельца согласовывать с ним. | Проект game. | По решению владельца. |
-| Игра запускается в браузере на компьютере. Можно любые движки, библиотеки, ассеты. | Игра game. | Когда владелец решит переходить на телефоны или изменит правило. |
-| Игра публикуется на GitHub Pages. | Игра game. | По решению владельца. |
-| Философия игры: весёлый герой с честной физикой, ученик трогает физику руками, у действий есть цель ([принципы](docs/concept.md#философия-проекта)). | Все версии игры. | По решению владельца. |
+| Get the owner's approval to change an owner decision. | Game project | When the owner decides |
+| Run the game in a desktop browser. Any engines, libraries and assets are allowed. | Game | When the owner decides to support phones or changes this rule |
+| Publish the game on GitHub Pages. | Game | When the owner decides |
+| Keep the character funny and the physics accurate. Let students explore physics hands-on. Give every action a goal. See the [project principles](docs/concept.md#project-principles). | All versions | When the owner decides |
 
-Планы направлений:
-- [Концепция игры](docs/concept.md) — персонажи, режимы, каталог сюжетов ЕГЭ по механике.
-- [Задание v3: 3D на Three.js](docs/task-v3-threejs.md) — для ChatGPT, выполнено.
-- [Разбор версии 3](docs/review-v3.md) — оценка, что исправлено, что осталось.
-- [Задание v4: полировка](docs/task-v4.md) — для ChatGPT.
-- [Референсы](docs/references.md) — физика с юмором, комиксами и мемами; что можно брать готовым.
+### Workstream plans
+
+- [Game concept](docs/concept.md) covers characters, modes and mechanics scenarios from the Unified State Exam (EGE).
+- [V3 brief](docs/task-v3-threejs.md) covers the 3D port to Three.js by ChatGPT (complete).
+- [V3 review](docs/review-v3.md) records the assessment, fixes and remaining work.
+- [V4 brief](docs/task-v4.md) assigns polish to ChatGPT.
+- [References](docs/references.md) cover physics humor, comics, memes and ready-made materials.

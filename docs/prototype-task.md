@@ -1,149 +1,151 @@
-# Задание: пробная версия игры «Дефис на льду»
+# Defis on Ice prototype brief
 
-Это задание для ИИ-исполнителя (Gemini). Оно самодостаточно: доступа к репозиторию не нужно, всё необходимое написано здесь. Готовые файлы владелец передаст на проверку и доработку.
+Gemini, use this self-contained brief without repository access. The owner will pass the finished files on for review and revision.
 
-## Что это за игра
+## Game
 
-Учебная браузерная игра по механике (физика, подготовка к ЕГЭ). Учитель показывает её на уроке через проектор, ученики могут играть сами. Сейчас это **песочница без задач**: ученик меняет условия, запускает движение и видит, как оно происходит, но у каждого запуска есть игровая цель.
+Build a browser game that teaches mechanics for the Unified State Exam (EGE). Teachers can project it in class and students can play independently. Start with a **sandbox without set problems**. Students change conditions, start the motion and watch what happens. Every run has a goal.
 
-Главный герой — **Дефис**, смешной круглый персонаж. Физика показывается слоями: переключатели «Кинематика» и «Динамика» включают на сцене свои стрелки, графики и ползунки.
+**Defis** is a funny, round character. Kinematics and Dynamics each add a layer of arrows, graphs and sliders.
 
-## Техника (обязательно)
+## Technical requirements
 
-- Только HTML, CSS и обычный JavaScript. Без фреймворков, без библиотек, без сборки, без npm, без подключений из интернета (CDN, шрифты, картинки по ссылке).
-- Скрипты подключать обычными `<script src="...">`, **не** как ES-модули: игра должна открываться двойным щелчком по `index.html` с диска (`file://`), где модули не работают.
-- Все пути относительные. Игра будет опубликована на GitHub Pages в подпапке.
-- Рисование — Canvas 2D. Чёткость на экранах высокой плотности (учитывать `devicePixelRatio`).
-- Экран компьютера или проектор, 16:9, сцена подстраивается под размер окна. Телефоны не нужны.
-- Интерфейс на русском. Крупные кнопки и шрифты: игру видят с задних парт.
-- Никаких внешних картинок: героя, лёд, горку, воду рисовать кодом.
-- Код с комментариями на русском. Физика отделена от рисования.
+- Use only HTML, CSS and plain JavaScript. No frameworks, libraries, build step, npm or online resources such as CDNs, fonts or linked images.
+- Use classic `<script src="...">` tags. Avoid ES modules so double-clicking `index.html` works from disk over `file://`.
+- Use relative paths throughout for publication in a GitHub Pages subfolder.
+- Draw with Canvas 2D. Account for `devicePixelRatio` to keep high-density displays sharp.
+- Target a 16:9 computer screen or projector and resize the scene with the window. No phone support needed.
+- Use a Russian interface with buttons and fonts large enough for the back row.
+- Draw Defis, ice, hill and water in code. No external images.
+- Write code comments in Russian. Separate physics from drawing.
 
-## Структура файлов
+## Files
 
-```
+```text
 prototype/
-  index.html     — разметка и подключение скриптов
-  style.css      — оформление панели и кнопок
-  js/physics.js  — только формулы и расчёт движения, без рисования и DOM
-  js/hero.js     — рисование и анимации Дефиса
-  js/scene.js    — рисование сцен, стрелок, следа, графиков
-  js/ui.js       — панель: переключатели, ползунки, кнопки, выбор цели
-  js/main.js     — игровой цикл, состояние, связь частей
-  tests.html     — проверка формул из physics.js (результат на странице: зелёный/красный)
-  README.md      — как запустить, что где лежит
+  index.html     Markup and script tags
+  style.css      Panel and button styles
+  js/physics.js  Formulas and motion only, no drawing or DOM
+  js/hero.js     Defis drawing and animation
+  js/scene.js    Scenes, arrows, trail and graphs
+  js/ui.js       Panel, toggles, sliders, buttons and goal selection
+  js/main.js     Game loop, state and integration
+  tests.html     Check physics.js formulas and show green/red results on the page
+  README.md      How to run the game and find each component
 ```
 
-Можно добавить файлы, если нужно, но физику держать в `physics.js`.
+Add files if needed. Keep the physics in `physics.js`.
 
-## Сцены
+## Scenes
 
-### Сцена 1. «Шайба на льду»
+### 1. Puck on ice
 
-Длинная ледяная площадка, справа она обрывается в воду. Дефис стоит слева рядом с шайбой. По кнопке «Запуск» он разбегается и толкает шайбу клюшкой или рукой, шайба скользит и тормозит из-за трения.
+A long ice sheet ends in a drop into water on the right. Defis stands beside the puck on the left. On Start (`Запуск`), Defis takes a run-up and pushes the puck with a hockey stick or hand. Friction slows the sliding puck.
 
-- Шайба получает начальную скорость v₀ (ползунок «Скорость толчка»).
-- Торможение равнозамедленное: a = −μg (если включена динамика) или a = −aₖ, заданное ползунком (если включена только кинематика).
-- Шайба останавливается через t = v₀/|a|, проехав s = v₀²/(2|a|).
-- Если s больше длины льда — шайба доезжает до края и падает в воду (полёт после края — бросок горизонтально, до поверхности воды, затем всплеск).
+- Set initial speed v₀ with the push speed slider (`Скорость толчка`).
+- Acceleration is constant. Use a = −μg with Dynamics on, or a = −aₖ from the slider with only Kinematics on.
+- The puck stops after t = v₀/|a|, having traveled s = v₀²/(2|a|).
+- If s exceeds the length of the ice, the puck goes over the edge. Model a horizontal launch until it hits the water, then show a splash.
 
-### Сцена 2. «Горка и лёд»
+### 2. Hill and ice
 
-Слева наклонная горка (шероховатая, например снежная), внизу она плавно переходит в ровный лёд, лёд справа обрывается в воду. Дефис сидит на санках на горке и по «Запуску» съезжает (тело = Дефис с санками).
+A rough slope on the left, such as a snowy hill, blends smoothly into level ice ending above water on the right. Defis sits on a sled on the slope. On Start, Defis and the sled descend as one body.
 
-- Ползунки: угол наклона α, место старта на горке (расстояние d вдоль склона).
-- На горке: a₁ = g(sin α − μ₁ cos α), где μ₁ — трение на горке.
-- Если tg α ≤ μ₁, санки **не съезжают**: стоят на месте, Дефис ёрзает и пожимает плечами. Сила трения покоя в этом случае равна mg sin α и направлена вверх по склону.
-- Внизу скорость v₁ = √(2a₁d) сохраняется по модулю и поворачивает вдоль льда (переход считаем плавным, без потерь).
-- На льду: a₂ = −μ₂g, где μ₂ — трение на льду. Дальше как в сцене 1, включая падение в воду.
+- Sliders set slope angle α and starting position (distance d along the slope).
+- On the slope, a₁ = g(sin α − μ₁ cos α), where μ₁ is the slope friction coefficient.
+- If tg α ≤ μ₁, the sled **stays put**. Defis squirms and shrugs. Static friction equals mg sin α and points uphill.
+- At the bottom, retain speed v₁ = √(2a₁d) and turn the velocity along the ice. Assume a smooth, lossless transition.
+- On the ice, a₂ = −μ₂g, where μ₂ is the ice friction coefficient. Continue as in scene 1, including the fall into water.
 
-### Расчёт движения
+### Motion
 
-- Не использовать физический движок и не интегрировать «шагами» с накоплением ошибки. Движение кусочно-равноускоренное: на каждом участке положение и скорость считаются по формулам s = v₀t + at²/2, v = v₀ + at от начала участка. Момент остановки и момент перехода на новый участок вычисляются точно.
-- g = 9,8 м/с². Вся сцена в метрах, перевод в пиксели одним масштабом.
-- Время симуляции идёт с множителем скорости (см. «Управление»), чтобы движение можно было замедлить.
+Use constant acceleration on each segment. Calculate position and velocity from the start of that segment with s = v₀t + at²/2 and v = v₀ + at. Solve stopping and transition times exactly. Do not use a physics engine or stepwise integration that accumulates error.
 
-## Переключатели разделов
+Use g = 9.8 m/s², meters throughout and one pixel scale. Apply the time multiplier under Controls for slow motion.
 
-Вверху панели — четыре переключателя: «Кинематика», «Динамика», «Импульс», «Энергия». Импульс и энергия видны, но неактивны, с подсказкой «скоро». Кинематику и динамику можно включать в любом сочетании, независимо.
+## Physics layers
 
-**Кинематика включена:**
-- стрелка скорости и стрелка ускорения у движущегося тела (разные цвета, подписи v и a);
-- «стробоскоп»: отметки положения тела через равные промежутки времени (например, 0,5 с) — видно, как сгущаются точки при торможении;
-- графики x(t) и v(t) в углу экрана, рисуются по ходу движения; при повторном запуске предыдущий график остаётся бледным для сравнения;
-- если динамика выключена — ползунки ускорения (торможение на льду, ускорение на горке) задаёт сам игрок.
+Put four toggles at the top of the panel. Kinematics (`Кинематика`) and Dynamics (`Динамика`) work independently in any combination. Show Momentum (`Импульс`) and Energy (`Энергия`) disabled with a “coming soon” tooltip (`скоро`).
 
-**Динамика включена:**
-- стрелки сил на теле: сила тяжести mg, сила реакции опоры N, сила трения Fтр (подписи у стрелок);
-- длина стрелок пропорциональна силам;
-- ползунки: масса, коэффициент трения (на горке и на льду отдельно), угол наклона (в сцене 2);
-- ускорение не задаётся рукой, а получается из сил. Масса меняет длины стрелок, но не меняет движение — это важный учебный момент, его нельзя «сломать».
+**Kinematics on**
 
-**Обе выключены:** просто игра, без стрелок и графиков; трение берётся по умолчанию.
+- Draw distinct colored velocity and acceleration arrows labeled v and a at the moving body.
+- Mark positions at equal time intervals (e.g. 0.5 s). The strobe dots bunch up as the body slows.
+- Plot x(t) and v(t) live in a corner. Keep the previous run faintly visible for comparison.
+- With Dynamics off, let players set ice deceleration and downhill acceleration with sliders.
 
-**Чисел на сцене пока нет**: ни значений скоростей, ни сил, ни делений с числами на осях графиков. Только стрелки, подписи величин буквами, сетка и графики. Ползунки — без числовых значений (подписи «меньше / больше»).
+**Dynamics on**
 
-## Цели (выбор в меню)
+- Draw labeled force arrows on the body for gravity mg, normal force N and friction Fтр. Keep lengths proportional to forces.
+- Add sliders for mass, separate slope and ice friction coefficients, and slope angle in scene 2.
+- Derive acceleration from forces. Disable manual acceleration. Mass must change arrow lengths without changing motion. This lesson is essential.
 
-1. **«Попади в зону»** — на льду цветная зона, тело должно остановиться в ней.
-2. **«Не упади в воду»** — проехать как можно дальше и не упасть; лучшая попытка отмечается флажком на льду.
-3. **«Угадай и проверь»** — перед запуском игрок ставит флажок на льду, где, по его мнению, остановится тело; после остановки показывается, насколько близко.
+**Both off.** Use default friction and hide arrows and graphs.
 
-Очков, звёзд, таблиц рекордов не нужно. Результат показывает реакция Дефиса и короткая надпись («Есть!», «Почти!», «Буль!»).
+**No numbers in the scene yet.** Omit speed and force values and numbered axis ticks. Show only arrows, letter labels, grids and graphs. Use “less / more” (`меньше / больше`) on sliders without values.
 
-## Дефис
+## Goals menu
 
-Внешность: мягкий круглый «колобок» с телом-каплей, большие глаза, короткие ручки и ножки, вязаная шапка с полоской-тире, в спокойном состоянии рот-чёрточка («дефис»). Яркий, дружелюбный, немного неуклюжий. Стиль — мультяшные округлые фигурки из весёлых платформеров.
+1. **Hit the zone** (`Попади в зону`). Stop inside the colored area on the ice.
+2. **Stay out of the water** (`Не упади в воду`). Go as far as possible without falling. Mark the best attempt with a flag on the ice.
+3. **Predict and check** (`Угадай и проверь`). Before starting, place a flag on the ice at the predicted stop. Show how close it was after the body stops.
 
-Главное в герое — **весёлая физика тела**: он мягкий и «пружинистый», тело и шапка запаздывают и колышутся при разгоне и торможении, при падении смешно кувыркается и шлёпается. Это косметика поверх точного движения: центр тела движется строго по формулам из раздела «Расчёт движения».
+Skip points, stars and leaderboards. Show the result through Defis's reaction and a short message such as “Got it!” (`Есть!`), “Almost!” (`Почти!`) or “Splash!” (`Буль!`).
 
-Анимации (кодом, плавно):
-- ожидание: покачивание, моргание, иногда оглядывается;
-- разбег и толчок шайбы (сцена 1);
-- катится на санках, на крутой горке придерживает шапку (сцена 2);
-- поскальзывается и смешно балансирует;
-- попадание в цель: прыгает от радости;
-- промах: машет руками, хватается за голову;
-- падение в воду (сцена 2) или шайба в воде (сцена 1): всплеск, Дефис выныривает / грустно смотрит;
-- санки не съехали: ёрзает и пожимает плечами.
+## Defis
 
-Имя героя — «Дефис» (через «е»). Хранить его в одной константе.
+Draw a bright, friendly, slightly clumsy cartoon character with the soft round shapes of a playful platformer. Give Defis a teardrop body, big eyes, short arms and legs, a knit hat with a dash stripe and a hyphen mouth at rest.
 
-## Управление
+**Playful body physics is the main attraction.** The springy body and hat lag and wobble during acceleration and braking. Defis tumbles and lands with a comic splat. Keep these effects cosmetic. The body's center must follow the Motion formulas exactly.
 
-- Кнопки: «Запуск», «Сброс», «Пауза».
-- Скорость времени: ×1, ×0,5, ×0,25 (замедление для разбора на уроке).
-- Переключение сцен: «Лёд» и «Горка».
-- Клавиши: пробел — запуск/пауза, R — сброс.
-- Во время движения ползунки заблокированы; после остановки можно менять и запускать снова.
+Animate smoothly in code.
 
-## Тесты (`tests.html`)
+- Idle by swaying, blinking and occasionally looking around.
+- Run up and push the puck in scene 1.
+- Ride the sled in scene 2 and hold the hat on steep slopes.
+- Slip and struggle comically to balance.
+- Jump for joy on success.
+- Wave both arms and clutch the head on a miss.
+- Splash when Defis falls in (scene 2) or the puck hits water (scene 1). Defis resurfaces or looks on sadly, respectively.
+- Squirm and shrug if the sled stays put.
 
-Открывается двойным щелчком, проверяет функции `physics.js` и выводит список проверок:
-- путь и время торможения на льду совпадают с v₀²/(2μg) и v₀/(μg);
-- ускорение на горке g(sin α − μ cos α);
-- при tg α ≤ μ тело не движется;
-- скорость внизу горки √(2a₁d);
-- масса не влияет на движение;
-- падение в воду определяется верно, если путь больше длины льда.
+Store the name `Дефис` (spelled with `е`) in one constant.
 
-## Чего не делать
+## Controls
 
-- Задачи, численные ответы, очки, сохранение, звук, мобильная версия, несколько героев — не в этой версии.
-- Не подключать ничего из интернета.
+- Buttons for Start (`Запуск`), Reset (`Сброс`) and Pause (`Пауза`).
+- Time scales of ×1, ×0.5 and ×0.25 for classroom analysis.
+- Switch between Ice (`Лёд`) and Hill (`Горка`).
+- Space starts or pauses. R resets.
+- Lock sliders during motion. After stopping, allow changes and another run.
 
-## Как сдать результат
+## Tests (`tests.html`)
 
-Выдай **каждый файл целиком**, отдельным блоком кода, с путём файла над блоком (например, `prototype/js/physics.js`). Без сокращений вида «остальное без изменений». В конце — короткий список: что сделано, что упрощено или не получилось.
+Double-click to run the `physics.js` checks and display the list of results.
 
-## Проверка перед сдачей
+- Ice stopping distance and time match v₀²/(2μg) and v₀/(μg).
+- Downhill acceleration is g(sin α − μ cos α).
+- The body stays still for tg α ≤ μ.
+- Speed at the bottom is √(2a₁d).
+- Mass has no effect on motion.
+- Detect a fall into water when stopping distance exceeds ice length.
 
-- [ ] `index.html` открывается двойным щелчком, в консоли нет ошибок.
-- [ ] Обе сцены работают, переключаются, сбрасываются.
-- [ ] Все четыре сочетания переключателей кинематики и динамики ведут себя как описано.
-- [ ] При tg α ≤ μ санки стоят.
-- [ ] Масса меняет стрелки, но не движение.
-- [ ] Замедление ×0,25 работает, графики и стробоскоп совпадают с движением.
-- [ ] Все три цели работают, Дефис реагирует.
-- [ ] Нигде на сцене нет чисел.
-- [ ] `tests.html` — все проверки зелёные.
+## Exclusions
+
+Leave out set problems, numerical answers, points, saving, audio, mobile support and extra characters. Never load anything from the internet.
+
+## Delivery
+
+Return **each file in full** in its own code block with the path above it (e.g. `prototype/js/physics.js`). Never use “rest unchanged” shortcuts. End with a short list of completed work, simplifications and anything that failed.
+
+## Before delivery
+
+- [ ] Double-clicking `index.html` works without console errors.
+- [ ] Both scenes work, switch and reset.
+- [ ] All four Kinematics and Dynamics combinations behave as specified.
+- [ ] The sled stays still for tg α ≤ μ.
+- [ ] Mass changes arrows without changing motion.
+- [ ] ×0.25 works. Graphs and strobe marks match the motion.
+- [ ] All three goals work and Defis reacts.
+- [ ] No numbers appear anywhere in the scene.
+- [ ] All `tests.html` checks pass.

@@ -1,38 +1,38 @@
-# Разбор версии 3 и доработки Claude
+# Version 3 review and Claude's revisions
 
-Дата: 2026-12-08. Версия 3 сделана ChatGPT Astra по [заданию v3](task-v3-threejs.md), код в папке [`game/`](../game/).
+2026-12-08. ChatGPT Astra built v3 from the [v3 brief](task-v3-threejs.md). The code is in [`game/`](../game/).
 
-## Насколько близко к цели
+## How close are we?
 
-Цель: low-poly диорама в стиле Poly Bridge и [философия проекта](concept.md#философия-проекта).
+The target is a low-poly diorama in the style of Poly Bridge that meets the [project principles](concept.md#project-principles).
 
-| Что | Оценка | Комментарий |
+| Criterion | Rating | Findings |
 | --- | --- | --- |
-| Честная физика | 95 % | Модуль версии 2 перенесён без изменений, тесты 17 из 17 |
-| Стиль диорамы | 75 % | Остров со срезом, тени, бирюзовая вода. Фон блёклый, горы серые и спорят с героем |
-| Весёлый герой | 60 % | Лицо исправлено (было угрюмым). Мало «болтанки», кувырков и смешных падений |
-| Физика руками | 80 % | Слои, ползунки, графики, стробоскоп работают. Векторы переделаны (см. ниже) |
-| Цель у действий | 70 % | Три цели работают. Нет серии заданий и нарастающей сложности |
+| Accurate physics | 95% | The v2 module carried over unchanged. All 17 tests passed. |
+| Diorama style | 75% | Cutaway island, shadows and turquoise water. The background looks washed out and the gray mountains compete with Defis. |
+| Funny character | 60% | Fixed the gloomy expression. Still too little wobbling, tumbling and slapstick. |
+| Hands-on physics | 80% | Layers, sliders, graphs and strobe marks work. See the vector changes below. |
+| Purposeful actions | 70% | All three goals work. No sequence of tasks or increasing difficulty yet. |
 
-Итого около 75 %: основа готова, дальше полировка и «сочность».
+Overall, about 75%. The foundations are in place. The game needs polish and livelier reactions.
 
-## Что исправил Claude
+## Claude's changes
 
-- **Векторы.** Плоские стрелки на 2D-слое выглядели дёшево и отрывались от тела. Теперь это объёмные low-poly стрелки в плоскости движения, поверх сцены, с тёмным контуром. Длины строго пропорциональны величинам. Силы приложены к центру масс (значок ◐). Подписи учебные: курсивная буква со стрелкой сверху, у Fтр индекс прямым шрифтом. Подписи обходят стрелки, панели и друг друга.
-- **Камера.** Мышь вращает макет, колесо приближает, правая кнопка двигает. Кнопки «Макет» и «Сбоку»; вид сбоку — как рисунок в учебнике, длины стрелок почти без искажений. Во время опыта камера следует за телом и приближается.
-- **Стробоскоп на горке.** Призраки санок наползали друг на друга и выглядели как сбой; теперь это метки на склоне.
-- **Лицо Дефиса.** Большие глаза с бликами, улыбка, румянец; рот меняется по настроению.
-- **Свободный режим убран** по решению владельца.
-- Заголовок страницы: «Дефис на льду».
+- **Vectors.** Flat 2D arrows looked cheap and detached from the object. Dark outlines now frame solid low-poly arrows drawn over the scene in the plane of motion. Lengths are strictly proportional to magnitudes. Forces act at the center of mass (◐). Labels use an italic letter with an arrow above and an upright subscript for Fтр. They avoid arrows, panels and one another.
+- **Camera.** Drag to rotate, scroll to zoom and right-drag to pan. Model (`Макет`) and Side (`Сбоку`) buttons switch views. The textbook side view preserves arrow lengths with almost no distortion. During experiments the camera follows the object and zooms in.
+- **Hill strobe.** Overlapping sled ghosts looked like a glitch. Marks on the slope replaced them.
+- **Face.** Defis has big eyes with highlights, a smile, rosy cheeks and a mouth that changes with mood.
+- **Free mode** was removed at the owner's request.
+- The page title is Defis on Ice (`Дефис на льду`).
 
-## Что осталось
+## Remaining work
 
-Можно поручить другому ИИ: [задание v4](task-v4.md).
+Another AI can take the [v4 brief](task-v4.md).
 
-- Фон и палитра: горы и небо насыщеннее и светлее, меньше серого.
-- Зум колесом к курсору, а не к центру; ограничить сдвиг, чтобы макет не уезжал.
-- Больше смешной физики тела: кувырок при падении, «болтанка» шапки и помпона, поскальзывание.
-- Всплеск и брызги сочнее.
-- Подписи осей графиков тем же учебным шрифтом, что у векторов.
+- Brighten the mountains and sky, increase saturation and reduce gray.
+- Zoom toward the cursor instead of the center. Limit panning to keep the model in view.
+- Add funnier falls, a tumbling motion, a wobbling hat and pom-pom, and slipping.
+- Make splashes and spray more vivid.
+- Match graph axis labels to the textbook font used for vectors.
 
-Открытый вопрос дизайна: на горке силы приложены к центру масс и закрывают часть Дефиса. Так рисуют в учебниках; если мешает — варианты: полупрозрачный Дефис при включённой динамике или вынос сил на отдельную схему.
+**Open design question.** On the hill, force arrows start at the center of mass and partly cover Defis, as in textbooks. If that gets in the way, consider making Defis translucent with Dynamics on or moving the forces to a separate diagram.

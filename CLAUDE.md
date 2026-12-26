@@ -1,3 +1,3 @@
-# Инструкции для Claude Code
+# Claude Code instructions
 
 @AGENTS.md
