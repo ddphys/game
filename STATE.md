@@ -1,23 +1,23 @@
-# Состояние проекта
+# Project status
 
-Актуально на: 2026-12-13, сверены правила в `7b415fe` в `main`. Сводка по проекту от 2026-12-08.
+Current as of 2026-12-27. Checked the rules and Git status against `5adef69` on `main`. The previous rules check covered `7b415fe` on 2026-12-13. The project summary dates to 2026-12-08.
 
-## Направления
+## Workstreams
 
-| Направление | Статус | Следующий шаг | План |
+| Workstream | Status | Next step | Plan |
 | --- | --- | --- | --- |
-| Игра (папка `game/`) | ждёт решения | Владелец смотрит новую модель Дефиса (цельная low-poly со скелетом, `game/js/hero.js`), векторы и камеру; затем отдаёт [задание v4](docs/task-v4.md) ChatGPT. Разбор: [review-v3](docs/review-v3.md) | [docs/concept.md](docs/concept.md) |
-| Рендер диорамы (`game/js/render.js`, `bake.js`) | ждёт решения | Владелец проверяет на своём компьютере: 60 кадров на встроенной графике, вид «игрушечного макета»; качество можно задать `?quality=high/medium/low` | [README игры](game/README.md) |
-| Маскот сайта ddefis | отложено | Продумать позже, вероятно на основе Дефиса | [docs/concept.md](docs/concept.md#персонажи) |
+| Game (`game/`) | awaiting decision | The owner reviews the new one-piece rigged low-poly Defis model (`game/js/hero.js`), vectors and camera, then gives the [v4 brief](docs/task-v4.md) to ChatGPT. See the [v3 review](docs/review-v3.md). | [Game concept](docs/concept.md) |
+| Diorama rendering (`game/js/render.js`, `bake.js`) | awaiting decision | The owner checks for 60 fps on integrated graphics and a toy model look on their computer. Use `?quality=high`, `?quality=medium` or `?quality=low` to set quality. | [Game README](game/README.md) |
+| Mascot for ddefis | deferred | Consider a design later, probably based on Defis. | [Characters](docs/concept.md#characters) |
 
-## Незавершённое в Git
+## Open Git work
 
-Нет.
+- `claude/relaxed-hamilton-0x3uzu` has an unmerged draft (`5cf3191`) with a wobble plan and an unconnected pendulum module.
 
-## Ждёт решения владельца
+## Awaiting the owner's decision
 
-- Проверить [референсы](docs/references.md) и идеи из них (черновик, не проверен).
+- Review the [references](docs/references.md) and proposed ideas. The draft remains unverified.
 
-## Следующий шаг
+## Next step
 
-Владелец проверяет игру (`game/index.html`) и решает, включать ли GitHub Pages; затем задание v4 для ChatGPT.
+The owner tests the game (`game/index.html`) and decides whether to enable GitHub Pages, then gives ChatGPT the v4 brief.

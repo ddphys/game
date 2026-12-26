@@ -1,54 +1,52 @@
-# Дефис на льду
+# Defis on Ice
 
-Учебная 3D-игра по механике. Распакуйте архив и откройте `index.html` в браузере с WebGL. Все зависимости находятся в папке игры. Для GitHub Pages поместите содержимое папки в корень публикуемого каталога. Сборка не требуется.
+A 3D mechanics game for the classroom. Unzip the archive and open `index.html` in a WebGL browser. The game folder contains all dependencies. For GitHub Pages, put its contents at the root of the published directory. No build is required.
 
-## Как провести опыт
+## Run an experiment
 
-Выберите «Лёд» для толчка шайбы или «Горка» для спуска на санках. В меню «Слои физики» независимо включаются кинематика и динамика. В «Параметрах» задаются условия, доступные при выбранном сочетании слоёв. Кнопки ×1, ×0,5 и ×0,25 изменяют ход времени.
+Select Ice (`Лёд`) to push a puck or Hill (`Горка`) to ride a sled downhill. Toggle Kinematics and Dynamics independently in Physics Layers (`Слои физики`). Settings shows the parameters available for that combination. Choose ×1, ×0.5 or ×0.25 to control time.
 
-В игре три цели. Можно остановиться в зелёной зоне, улучшить результат у обрыва или поставить прогноз щелчком по льду. После опыта бледный пунктир на графиках позволяет сравнить два запуска одной сцены. График x(t) использует `pathS` исходной модели с началом отсчёта в точке старта.
+Try any of three goals. Stop in the green zone, beat your best distance without going over the edge, or click the ice to predict where you'll stop. Faint dashed lines let you compare two runs of the same scene. The x(t) graph uses the original model's `pathS`, measured from the start.
 
-Пробел запускает опыт, ставит его на паузу и продолжает. R возвращает его в начальное состояние.
+Press Space to start, pause or resume. Press R to reset.
 
-## Камера
+## Camera
 
-Перетаскивание мышью вращает макет, правая кнопка или Shift со сдвигом перемещают его, колесо приближает. Двойной щелчок или кнопка «Макет» возвращают исходный вид. Кнопка «Сбоку» показывает сцену почти строго сбоку, как на рисунке в учебнике: в этом виде длины стрелок искажены меньше чем на 1 %. Во время опыта камера сама следует за телом и немного приближается.
+Drag to rotate the diorama, right-drag or Shift-drag to pan, and scroll to zoom. Double-click or select Model (`Макет`) to restore the initial view. Side (`Сбоку`) gives a textbook side view with less than 1% distortion in arrow lengths. During a run the camera follows the moving object and zooms in slightly.
 
-## Векторы
+## Vectors
 
-Стрелки v, a, mg, N, Fтр — объёмные low-poly модели в плоскости движения (`js/vectors.js`). Они рисуются отдельным проходом поверх сцены уже после постобработки, поэтому не прячутся за предметами и не размываются. Длины строго пропорциональны величинам, масштабы постоянные. Силы приложены к центру масс (значок ◐). Если включена и динамика, v и a переносятся: у шайбы — выше, у санок — к полозьям. Подписи сделаны по-учебному: курсивная буква со стрелкой сверху.
+The v, a, mg, N and Fтр arrows are solid low-poly models in the plane of motion (`js/vectors.js`). A separate pass draws them over the scene after post-processing so they stay sharp and visible. Each scale is fixed and lengths are strictly proportional to magnitudes. Forces act at the center of mass (◐). With both layers on, v and a move up for the puck and down to the runners for the sled. Labels use textbook notation, an italic letter with an arrow above it.
 
-## Физика и изображение
+## Physics and visuals
 
-`js/physics.js` содержит исходный модуль DefisPhysics из приложенной версии 2. Точка привязки шайбы и санок задаётся величинами `worldX` и `worldY`. Наклон, кувырок и деформация модели применяются внутри её локальной системы координат. На льду персонаж остаётся возле места удара, а камера следит за шайбой.
+`js/physics.js` contains the original `DefisPhysics` module from the supplied v2. The puck and sled are anchored at `worldX` and `worldY`. Tilt, tumbling and deformation use local model coordinates. On ice, Defis stays near the point of impact while the camera follows the puck.
 
-`tests.html` можно открыть отдельно, в том числе без подключения к сети. Страница проверяет формулы торможения и спуска, равновесие, влияние массы, границу обрыва, полёт, стробоскоп, графики и цели.
+Open `tests.html` separately, even offline, to check braking and descent formulas, equilibrium, mass effects, the exact edge condition, flight, strobe marks, graphs and goals.
 
-## Рендер и качество картинки
+## Rendering and quality
 
-Диорама рисуется своим конвейером, как игрушечный макет (`js/render.js`, `js/bake.js`). EffectComposer не нужен, всё работает и при открытии через `file://`.
+A custom pipeline (`js/render.js` and `js/bake.js`) gives the diorama a toy model look. It works over `file://` without EffectComposer.
 
-- **Затенение (AO).** При смене рельефа статичные модели острова сливаются в один меш. Для каждой вершины лучами по полусфере считается мягкое затенение: темнеют ярусы ёлок, низ стволов, углы домика. Пока тянут ползунок рельефа, затенение досчитывается после паузы.
-- **Карты сверху.** При смене рельефа остров и горы рисуются сверху в две маленькие карты. Карта суши даёт воде бирюзовый переход от мелкого к глубокому, светлую кромку, пену и полосы прибоя у берега. Карта высот затемняет снег возле деревьев и домика и обрыв ближе к воде.
-- **Постобработка.** Сцена рисуется в отдельный буфер со сглаживанием и глубиной. Итоговый проход добавляет тонкие контуры граней, размытие верха и низа кадра (тилт-шифт, полоса резкости следует за телом) и цветокоррекцию: холодные тени, тёплые средние тона, белый снег остаётся белым.
-- **Небо и горы.** Небо — мягкий вертикальный градиент. Горы стали ниже и почти наполовину растворены в дымке, чтобы не спорить с героем.
+- **Ambient occlusion (AO).** When terrain changes, static island models merge into one mesh. Rays cast over a hemisphere at each vertex shade the tiers of fir branches, tree bases and cabin corners. While you drag the terrain slider, the calculation waits for a pause to finish.
+- **Overhead maps.** Each terrain change renders the island and mountains from above into two small maps. The land mask gives the water a turquoise gradient from shallow to deep, a bright rim, foam and bands of surf near shore. The height map darkens snow around trees and the cabin, and the cliff near the water.
+- **Post-processing.** The scene renders to a separate antialiased buffer with depth. The final pass adds fine edge outlines, tilt-shift blur at the top and bottom with the focus band tracking the object, and color grading. Shadows are cool, midtones warm and white snow stays white.
+- **Sky and mountains.** A soft vertical gradient fills the sky. Lower mountains fade almost halfway into the haze to keep attention on Defis.
 
-Есть три уровня качества:
-
-| Уровень | Что включено |
+| Quality | Features |
 | --- | --- |
-| Высокое | Вся постобработка, полный размер буфера, сглаживание ×4, мягкие тени |
-| Среднее | Вся постобработка, буфер 75 % размера, сглаживание ×2, тени проще |
-| Низкое | Без постобработки, плотность пикселей 1; затенение и вода остаются |
+| High | Full post-processing, full-size buffer, 4× antialiasing, soft shadows |
+| Medium | Full post-processing, 75% buffer size, 2× antialiasing, simpler shadows |
+| Low | No post-processing, pixel ratio 1, AO and water retained |
 
-Игра стартует на высоком качестве. Если кадр дольше 19 мс около двух секунд подряд, качество понижается на ступень. Обратно оно само не поднимается, чтобы картинка не мигала. Уровень можно задать вручную в адресе: `index.html?quality=high`, `medium` или `low`; тогда автопереключатель выключен.
+The game starts on High. If frame times exceed 19 ms for about two consecutive seconds, quality drops one level. It never rises automatically, to prevent flicker. Set `index.html?quality=high`, `medium` or `low` to lock a level and disable automatic switching.
 
-## Графика, библиотеки и источники
+## Graphics, libraries and sources
 
-- Three.js 0.160.1, лицензия MIT. В комплект включена классическая браузерная сборка и файл лицензии. [Сборка на jsDelivr](https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js) · [Лицензия](https://cdn.jsdelivr.net/npm/three@0.160.1/LICENSE)
-- Геометрия героя, санок, клюшки, острова, домика, деревьев и гор создаётся из примитивов Three.js. Все материалы процедурные. Сторонних моделей, изображений и шрифтов нет.
-- Условия, механика и исходная физика взяты из приложенного HTML версии 2. [Задание версии 3](https://github.com/ddphys/game/blob/main/docs/task-v3-threejs.md)
+- Three.js 0.160.1 (MIT). Includes the classic browser build and license file. [Build on jsDelivr](https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js) · [License](https://cdn.jsdelivr.net/npm/three@0.160.1/LICENSE)
+- Three.js primitives form Defis, the sled, hockey stick, island, cabin, trees and mountains. All materials are procedural. No third-party models, images or fonts.
+- The conditions, mechanics and original physics come from the supplied v2 HTML. [Version 3 brief](https://github.com/ddphys/game/blob/main/docs/task-v3-threejs.md)
 
-## Упрощения
+## Simplifications
 
-Волны анимируются вершинным шейдером. Всплеск составлен из капель и кольца. Графики и подписи векторов рисуются на 2D-слое поверх 3D. Для теней используется одна карта 1024 × 1024, плотность пикселей ограничена значением 1,5. Затенение запекается только для статичных моделей острова; герой, шайба и санки получают обычные тени. Частота кадров зависит от графики и разрешения конкретного устройства; на встроенной графике 60 кадров пока не проверены.
+A vertex shader animates waves. Droplets and a ring form the splash. Graphs and vector labels use a 2D overlay. Shadows use one 1024 × 1024 map. Pixel ratio is capped at 1.5. Only static island models get baked AO. Defis, the puck and the sled receive regular shadows. Frame rate depends on hardware and resolution. 60 fps on integrated graphics remains unverified.

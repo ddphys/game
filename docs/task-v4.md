@@ -1,32 +1,30 @@
-# Задание: версия 4 игры «Дефис на льду» — полировка
+# Defis on Ice v4 polish brief
 
-Задание для ИИ-исполнителя (ChatGPT). Код — папка `game/` репозитория [ddphys/game](https://github.com/ddphys/game/tree/main/game); владелец может приложить её архивом. Запуск: открыть `game/index.html`; проверка физики: `game/tests.html`.
+For ChatGPT. Use `game/` in [ddphys/game](https://github.com/ddphys/game/tree/main/game) or the archive the owner may supply. Open `game/index.html` to play and `game/tests.html` to check physics.
 
-## Что за игра
+This Three.js browser game teaches mechanics for the Unified State Exam (EGE). It looks like a low-poly 3D diorama in the style of Poly Bridge. Defis makes accurate physics funny. Students explore by doing, and every action has a goal. Formulas determine the exact position of the body's center. Wobble is purely visual.
 
-Учебная браузерная 3D-игра по механике (ЕГЭ) на Three.js в стиле low-poly диорамы, как Poly Bridge. Герой — Дефис. Философия: весёлый герой с честной физикой; ученик трогает физику руками; у каждого действия есть цель. Центр тела строго по формулам, «болтанка» — косметика.
+## Preserve
 
-## Не менять
+- Keep all formulas and values in `js/physics.js`.
+- Keep `js/vectors.js` and the vector labels in `js/hud.js`, including scale, appearance and placement.
+- Limit camera edits in `js/scene.js` to the changes below.
+- Keep the interface in Russian and the scene free of numbers.
 
-- `js/physics.js` — формулы и значения.
-- `js/vectors.js` и подписи векторов в `js/hud.js` — масштабы, вид, расположение.
-- Камеру в `js/scene.js` — только то, что ниже.
-- На сцене нет чисел. Интерфейс на русском.
+## Changes
 
-## Сделать
+1. Give the sky a light, soft gradient. Make mountains lighter and more colorful without gray haze. Keep Defis the brightest spot.
+2. Zoom toward the point under the cursor when scrolling. Limit panning so the island stays on screen.
+3. Make Defis tumble and splash down after going over the edge, wobble visibly with a springy body, hat and pom-pom during acceleration and braking, and slip on the ice with arms flailing.
+4. Liven up the splash with spray, ripples and Defis bobbing back up.
+5. Use the same italic serif font as the vector labels for the x(t) and v(t) graph axes.
 
-1. **Фон и палитра.** Небо — светлый мягкий градиент, горы насыщеннее и светлее, без серой мути. Герой — самое яркое пятно.
-2. **Камера.** Зум колесом к точке под курсором. Ограничить сдвиг, чтобы остров не уезжал за край экрана.
-3. **Смешная физика тела.** Кувырок и плюх при падении с обрыва; заметная пружинистая «болтанка» тела, шапки и помпона при разгоне и торможении; поскальзывание на льду с размахиванием руками.
-4. **Всплеск** сочнее: брызги, круги на воде, Дефис выныривает.
-5. **Графики x(t), v(t):** подписи осей тем же шрифтом, что у векторов (курсив с засечками).
+## Checks
 
-## Проверки
+- `tests.html` passes 17 of 17 tests. The console shows no errors.
+- Check both scenes, every combination of Kinematics and Dynamics, all three goals and ×1, ×0.5 and ×0.25 speeds.
+- Verify 60 fps on a typical laptop.
 
-- `tests.html` — 17 из 17, консоль без ошибок.
-- Обе сцены, все сочетания «Кинематика» / «Динамика», три цели, ×1 / ×0,5 / ×0,25.
-- 60 кадров в секунду на обычном ноутбуке.
+## Delivery
 
-## Как сдать
-
-Каждый изменённый файл целиком, отдельным блоком с путём над ним. В конце — список: что сделано и что не получилось.
+Give each changed file in full in a separate code block with its path above it. End with a list of completed work and anything that failed.

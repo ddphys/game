@@ -1,184 +1,194 @@
-# План: концепция игры по механике (черновик)
+# Mechanics game concept (draft)
 
-Статус: основные решения приняты (раздел «Решения владельца»), следующий шаг — пробная версия.
+The owner has made the core decisions below. The next step in this plan is a prototype.
 
-## Идея в одной фразе
+## One-sentence pitch
 
-Весёлая браузерная игра-песочница по механике для урока: смешной круглый персонаж, сцены из сюжетов ЕГЭ и переключатели разделов физики (кинематика, динамика, импульс, энергия), которые показывают на сцене свой слой.
+A playful classroom browser sandbox puts a funny round character into mechanics scenarios from the Unified State Exam (EGE), with independent layers for kinematics, dynamics, momentum and energy.
 
-## Философия проекта
+<a name="философия-проекта"></a>
 
-Принципы владельца (2026-12-07). Ими проверяем каждое решение по игре.
+## Project principles
 
-1. **Главная фишка — герой с весёлой физикой.** Дефис — прикольный маскот, который живёт по законам механики: смешно падает, кувыркается, поскальзывается, плюхается в воду. Ориентир по ощущению — ржачные падения в «Are We There Yet?».
-2. **Ученик трогает физику руками.** Не читает формулу, а меняет условия и сразу видит, как ведёт себя тело. Физика персонифицирована: это не «тело массой m», а Дефис, которому надо помочь.
-3. **У каждого действия есть цель.** Даже в песочнице игрок чего-то добивается: попасть, не упасть, съехать быстрее, удержаться.
-4. **Физика честная.** Движение героя как тела (центр масс, скорость, время) считается точно по школьным формулам. Смешная «болтанка» тела, руки, шапка, кувырки при падении — косметика поверх точного движения, она не меняет ответ.
-5. **От ЕГЭ к интересу.** Основа — сюжеты и вопросы ЕГЭ, но есть и необязательные челленджи сложнее школьной программы — для тех, кому интересно.
+The owner set these principles on 2026-12-07. Check every game decision against them.
 
-## Решения владельца (2026-12-07)
+1. **The star is a character with funny physics.** Defis obeys the laws of mechanics while slipping, tumbling, falling and splashing into water. Aim for the hilarious falls in *Are We There Yet?*
+2. **Let students get their hands on physics.** Students change conditions and immediately see the motion. Give them someone to help. The “body of mass m” is Defis.
+3. **Give every action a goal.** Even in a sandbox, players try to hit a target, avoid falling, get downhill faster or hold on.
+4. **Keep physics accurate.** School formulas determine the center of mass, velocity and timing exactly. Wobbling limbs, body and hat, and tumbles during falls are purely visual. They never change the answer.
+5. **Turn exam preparation into curiosity.** Start with EGE scenarios and questions. Offer optional challenges beyond the school syllabus.
 
-| Вопрос | Решение |
+## Owner decisions (2026-12-07)
+
+| Topic | Decision |
 | --- | --- |
-| Кто играет | Ученики на уроке. Учитель показывает игру, но у игры есть своя цель, чтобы ученик мог действовать сам. |
-| Где запускается | В браузере на компьютере. С 2026-12-08 ограничений на движки и библиотеки нет; версия 3 — на Three.js. |
-| Формат | Пока песочница без задач и численных ответов, но с целью. Набросать несколько вариантов цели, выбрать после пробы. |
-| Персонаж | Сначала один, забавный и смешной. Разных героев придумаем потом. |
-| Режимы | Переключатели: каждый раздел включается и выключается независимо, в любом сочетании. |
-| Очки, звёзды, соревнование | Пока не нужны. |
-| Пробная версия | Шайба на льду и наклонная плоскость. |
-| Публикация | GitHub Pages. |
-| Числа на сцене | Пока нет: только стрелки и графики. |
-| Имя героя | Дефис (через «е») — по названию сайта владельца ddefis. |
-| Маскот сайта ddefis | Отложено: продумать позже. |
-| Исполнитель версии 3 (2026-12-08) | ChatGPT Astra по [заданию v3](task-v3-threejs.md); цикл проверки тот же. |
-| Визуальный стиль (2026-12-08) | Ориентир — графика Poly Bridge: low-poly 3D-диорама, свет и тени, насыщенные цвета. |
+| Players | Students in class. The teacher demonstrates the game. Its own goal lets students play independently. |
+| Platform | Desktop browser. Since 2026-12-08, any engine or library is allowed. Version 3 uses Three.js. |
+| Format | For now, a goal-driven sandbox without set problems or numerical answers. Try several goals and choose after testing. |
+| Character | Start with one funny character. Design others later. |
+| Modes | Toggle each topic independently in any combination. |
+| Points, stars and competition | Unnecessary for now. |
+| Prototype | A puck on ice and an inclined plane. |
+| Publication | GitHub Pages. |
+| Numbers in the scene | None for now. Use arrows and graphs only. |
+| Name | Defis (spelled with `е` in Russian), after the owner's site ddefis. |
+| Mascot for ddefis | Deferred for later consideration. |
+| V3 developer (2026-12-08) | ChatGPT Astra using the [v3 brief](task-v3-threejs.md) and the same review cycle. |
+| Art direction (2026-12-08) | Use Poly Bridge as a visual reference for a low-poly 3D diorama with lighting, shadows and saturated colors. |
 
-## Порядок работы
+## Work sequence
 
-1. **Сценарии.** Каталог сюжетов ЕГЭ по механике (ниже — первая версия, будем дополнять).
-2. **Пробная версия.** Песочница: шайба на льду и наклонная плоскость, переключатели кинематики и динамики, один персонаж, несколько вариантов цели.
-3. **Выбор формата.** По итогам пробы на уроке выбрать формат цели.
-4. **Персонажи.** Придумать остальных героев.
-5. Расширять сцены по каталогу, добавить импульс и энергию.
+1. Catalog EGE mechanics scenarios. Expand the first edition below over time.
+2. Prototype a sandbox with a puck on ice, an inclined plane, Kinematics and Dynamics toggles, one character and several goals.
+3. Choose the goal format after a classroom trial.
+4. Design the other characters.
+5. Add scenes from the catalog and introduce momentum and energy.
 
-## Персонажи
+<a name="персонажи"></a>
 
-**Что нравится владельцу:** округлые смешные человечки, как в игре «Are We There Yet?» (Steam) и в Fall Guys; зверьки из похожей на Fall Guys игры (вероятно, Party Animals).
+## Characters
 
-**Подход:** берём стиль (мягкие округлые фигурки, крупная голова, простая мимика, смешные падения), героев рисуем своих.
+The owner likes the funny round figures in *Are We There Yet?* (Steam) and *Fall Guys*, and the animals in a similar game, probably *Party Animals*. Design original characters with the same appeal. Use soft round forms, large heads, simple expressions and funny falls.
 
-**Первый герой — Дефис** (для пробной версии, см. [философию проекта](#философия-проекта)): круглый «колобок» без пола — тело-капля, большие глаза, короткие ручки и ножки, шапка или шарф. Смешно реагирует: толкает шайбу с разбега, поскальзывается на льду, машет руками, когда шайба пролетает мимо цели, радуется попаданию. Рисуем кодом (SVG или canvas), без картинок.
+**Defis**, the first character for the prototype, follows the [project principles](#project-principles). A round, gender-neutral figure has a teardrop body, big eyes, short arms and legs, and a hat or scarf. Defis runs up to push the puck, slips on the ice, flails when the puck misses and celebrates a hit. Draw everything in code using SVG or canvas, without images.
 
-Имя обыгрываем во внешности: тире-полоска на шапке или шарфе, рот-чёрточка в спокойном состоянии. Смысл имени: дефис соединяет слова, а герой соединяет разделы физики, кинематику-динамику.
+Defis means “hyphen.” Put a dash on the hat or scarf and make the resting mouth a short line. A hyphen connects words. Defis connects branches of physics, starting with kinematics and dynamics.
 
-**Маскот сайта ddefis (отложено).** Дефис может стать маскотом и сайта ddefis, не только игры: один герой на сайте и в игре. Продумать отдельно: как он выглядит в маленьком размере (иконка, аватар), какие у него позы для разделов сайта (объясняет, удивляется, ошибся, радуется).
+**Mascot for ddefis (deferred).** The site and game could share Defis. Consider separately how the character reads at icon or avatar size and which poses suit different site sections, such as explaining, looking surprised, making a mistake and celebrating.
 
-**Идеи на потом:**
-- Девочка и мальчик.
-- Колобки разных цветов и с разными аксессуарами.
-- Зверьки под сюжеты: пингвин (лёд, скольжение), капибара (спокойная, «эталонное тело»), енот (кидает и ловит), белка (прыжки, броски).
+**Later ideas**
 
-## Режимы-переключатели
+- A girl and a boy.
+- Round characters with different colors and accessories.
+- Animals suited to the scene. A penguin slides on ice, a calm capybara serves as a reference body, a raccoon throws and catches, and a squirrel jumps and throws.
 
-Каждый раздел механики — переключатель. Включённый раздел добавляет на сцену свой слой: величины, стрелки, графики и ручки. Выключенный слой скрыт. Включать можно в любом сочетании.
+## Layer toggles
 
-| Переключатель | Что появляется на сцене | Какие ручки |
+Each topic adds quantities, arrows, graphs and controls when enabled. Hide disabled layers. Allow any combination.
+
+| Toggle | Scene layer | Controls |
 | --- | --- | --- |
-| Кинематика | стрелки скорости и ускорения, след с отметками через равные промежутки времени, графики x(t) и v(t) | начальная скорость, ускорение |
-| Динамика | стрелки сил (тяжесть, реакция опоры, трение) | масса, коэффициент трения, угол наклона |
-| Импульс | стрелка импульса, значения до и после удара | масса второй шайбы (когда появятся удары) |
-| Энергия | столбики кинетической и потенциальной энергии, работа трения | высота старта |
+| Kinematics | Velocity and acceleration arrows, a trail marked at equal time intervals, x(t) and v(t) graphs | Initial velocity, acceleration |
+| Dynamics | Force arrows for gravity, normal force and friction | Mass, friction coefficient, slope angle |
+| Momentum | Momentum arrow and values before and after impact | Second puck's mass once collisions are available |
+| Energy | Kinetic and potential energy bars, work done by friction | Starting height |
 
-Если включены оба переключателя, кинематики и динамики, ускорение не задаётся рукой, а следует из сил. Если включена только кинематика, ускорение задаёт сам игрок. Так видна связь разделов: одна и та же сцена, разные слои объяснения.
+With Kinematics alone, the player sets acceleration. With both Kinematics and Dynamics, forces determine acceleration. The same scene connects two explanations of motion.
 
-## Каталог сюжетов (первая версия)
+## Scenario catalog (first edition)
 
-### Кинематика
-- Равномерное движение: два поезда навстречу, догонялки машин, графики x(t).
-- Равноускоренное: разгон машины, торможение (машина, шайба по льду, санки), графики v(t), путь за n-ю секунду.
-- Свободное падение: падение с высоты, бросок вверх, камень в колодец (со звуком).
-- Бросок горизонтально: со стола, с обрыва, с моста в цель.
-- Бросок под углом: мяч в корзину, снаряд, прыжок в длину.
-- Движение по окружности: карусель, колесо, центростремительное ускорение, период и частота.
-- Относительность: лодка через реку, эскалатор, человек идёт по вагону, капли дождя на окне.
+### Kinematics
 
-### Динамика
-- Горизонтальная поверхность с трением: шайба, ящик, ящик тянут за верёвку под углом.
-- Наклонная плоскость: брусок соскальзывает, покоится, его тянут вверх, толкают вверх с начальной скоростью.
-- Связанные тела: два бруска на нити, брусок на столе с грузом через блок, машина Атвуда.
-- Вес и перегрузки: лифт разгоняется и тормозит, качели в нижней точке.
-- Окружность: поворот машины (трение), выпуклый и вогнутый мост, «мёртвая петля», шайба на вращающемся диске, конический маятник.
-- Пружина: закон Гука, растяжение под грузом, две пружины.
-- Тяготение: спутник на орбите, первая космическая скорость, вес на другой планете.
+- Uniform motion. Two approaching trains, cars chasing each other, x(t) graphs.
+- Constant acceleration. A car speeding up, braking cars, pucks slowing on ice, sleds, v(t) graphs and distance during the nth second.
+- Free fall. A drop from a height, an upward throw and a stone dropped into a well with sound.
+- Horizontal launches. Off a table, off a cliff or from a bridge toward a target.
+- Angled launches. A basketball shot, a projectile and a long jump.
+- Circular motion. A carousel, a wheel, centripetal acceleration, period and frequency.
+- Relative motion. A boat crossing a river, an escalator, walking through a train car and raindrops on a window.
 
-### Импульс
-- Неупругий удар: сцепка вагонов, пуля застревает в бруске, ком снега в тележке.
-- Упругий удар: бильярдные шары, шайба в шайбу.
-- Отдача и реактивное движение: выстрел из пушки, человек прыгает с лодки или тележки, ракета.
-- Разрыв снаряда на осколки.
+### Dynamics
 
-### Энергия
-- Горка и трамплин: скорость внизу, высота подъёма.
-- Маятник: скорость в нижней точке, сила натяжения.
-- Пружинный пистолет: скорость шарика, высота подъёма.
-- Работа силы трения: шайба по льду, санки после горки.
-- Мощность: подъём груза, машина в гору.
+- Horizontal surfaces with friction. A puck, a crate and a crate pulled by a rope at an angle.
+- Inclined planes. A block sliding down, at rest, pulled up or given an initial uphill speed.
+- Connected bodies. Two blocks on a string, a block on a table connected over a pulley to a hanging mass, and an Atwood machine.
+- Apparent weight and g-forces. An elevator accelerating and braking, a swing at its lowest point.
+- Circular motion. Friction in a turning car, convex and concave bridges, a vertical loop, a puck on a spinning disc and a conical pendulum.
+- Springs. Hooke's law, extension under load and two springs.
+- Gravitation. An orbiting satellite, circular orbital speed near the surface and weight on another planet.
 
-### Комбинированные (вторая часть ЕГЭ)
-- Баллистический маятник: пуля в брусок на нити (импульс + энергия).
-- Шайба с горки въезжает на подвижную горку (импульс + энергия).
-- Тело с наклонной плоскости дальше по шероховатому льду (динамика + энергия).
-- Шарик на нити проходит петлю: при какой высоте не сорвётся (динамика окружности + энергия).
-- Брусок с пружины на шероховатую поверхность.
+### Momentum
 
-### Позже (не механика, но в ЕГЭ рядом)
-- Статика: рычаг, моменты сил, равновесие лестницы.
-- Гидростатика: Архимедова сила, плавание тел.
-- Колебания: пружинный и математический маятник.
+- Inelastic collisions. Coupling train cars, a bullet lodging in a block and a snowball landing in a cart.
+- Elastic collisions. Billiard balls and one puck striking another.
+- Recoil and propulsion. Firing a cannon, jumping from a boat or cart, and a rocket.
+- A projectile breaking into fragments.
 
-## Цель в песочнице: варианты
+### Energy
 
-Задач и численных ответов пока нет, но у игрока есть цель. Варианты для пробы (в пробной версии сделать несколько и переключать):
+- Hill and ski jump. Speed at the bottom and height reached.
+- Pendulum. Speed at the lowest point and string tension.
+- Spring gun. Ball speed and height reached.
+- Work done by friction. A puck on ice and a sled beyond the hill.
+- Power. Lifting a load and driving uphill.
 
-1. **Попади в зону.** На льду отмечена зона, шайба должна остановиться в ней. Игрок подбирает скорость толчка (или высоту старта на горке).
-2. **Не упади с края.** Лёд обрывается в воду: шайба должна доехать как можно дальше и не свалиться. Смешная реакция персонажа при падении.
-3. **Сначала угадай, потом запусти.** Перед запуском игрок ставит флажок, где, по его мнению, остановится шайба, затем смотрит симуляцию. Без чисел, только метка.
-4. **Удержи на горке.** Подобрать угол наклона или трение так, чтобы брусок не съехал (или съехал ровно до отметки).
-5. **Доставка.** Персонаж передаёт шайбу другу на другом конце льда: она должна остановиться рядом с ним.
+### Combined problems (EGE Part 2)
 
-Позже, когда появятся задачи, можно добавить полосу препятствий, где каждое препятствие — сцена с целью.
+- A ballistic pendulum with a bullet striking a suspended block (momentum and energy).
+- A puck sliding downhill and up a movable ramp (momentum and energy).
+- A body moving from an incline onto rough ice (dynamics and energy).
+- A ball on a string completing a vertical loop. What starting height keeps the string taut? (Circular dynamics and energy.)
+- A spring launching a block onto a rough surface.
 
-## Типы уровней (на будущее)
+### Related EGE topics for later
 
-Пока в пробной версии только песочница с целями. Дальше уровни могут быть таких типов:
+- Statics. Levers, torque and ladder equilibrium.
+- Hydrostatics. Buoyancy and floating bodies.
+- Oscillations. Spring and simple pendulums.
 
-**«Как добиться?»** — задать условия, чтобы получить нужное поведение. Ученик сам выбирает, какие ручки крутить.
-- Сделай, чтобы Дефис скатился с горки как можно быстрее (угол, трение, место старта).
-- Сделай ускорение как можно больше / направленным как можно ближе к вертикали вниз.
-- Подбери минимальный угол, при котором санки ещё съедут (tg α = μ).
-- Останови санки ровно у края льда.
+## Sandbox goals
 
-**«Как изменится?»** — вопросы в духе ЕГЭ: что-то поменяли, как изменились величины (увеличится / уменьшится / не изменится). Сначала ученик отвечает, потом проверяет на сцене.
-- Угол горки увеличили: как изменятся ускорение, сила реакции опоры, сила трения скольжения, время спуска?
-- Массу Дефиса увеличили: как изменятся ускорение, сила трения, путь по льду?
-- Коэффициент трения на льду уменьшили: как изменятся время и путь торможения?
-- Начальную скорость шайбы увеличили вдвое: во сколько раз изменится тормозной путь?
+Keep set problems and numerical answers out for now. Implement several goals in the prototype and let players switch between them.
 
-**Челленджи для интересующихся** — сложнее школьной программы, необязательные.
-- Какой формы горка самая быстрая — прямая, выпуклая или вогнутая? (брахистохрона)
-- Санки на подвижной горке: горка отъезжает, пока Дефис съезжает.
-- Мёртвая петля: с какой высоты Дефис проедет петлю и не упадёт?
-- Несколько тел на нитях и блоках: собери систему, чтобы груз приехал в цель.
+1. **Hit the zone.** Adjust push speed or starting height on the hill so the puck stops in a marked area on the ice.
+2. **Stay on the ice.** Get the puck as far as possible without falling into water. Give Defis a funny reaction if it falls.
+3. **Predict, then run.** Place a flag where the puck should stop, then watch the simulation. Use a marker without numbers.
+4. **Hold on the hill.** Adjust angle or friction so the block stays put or slides exactly to a mark.
+5. **Delivery.** Pass the puck to a friend at the far end of the ice. Stop it beside them.
 
-**Идеи из [референсов](references.md):**
-- «Найди ошибку»: Дефис нарушает физику (висит над обрывом, тяжёлый съезжает быстрее лёгкого), ученик находит, где.
-- «Сделай мем»: после смешного провала — кадр с Дефисом и подписью ученика.
-- Режим без трения — «Сферический Дефис в вакууме».
+Once there are set problems, consider an obstacle course where each obstacle is a scene with a goal.
 
-## Пробная версия
+## Possible future levels
 
-**Сцены:**
-- Шайба на льду: персонаж толкает шайбу, она тормозит из-за трения.
-- Горка и лёд: Дефис на санках съезжает с шероховатой горки, внизу горка переходит в лёд (одна сцена).
+The prototype only needs a sandbox with goals.
 
-**Переключатели:** кинематика и динамика. Импульс и энергия — в следующей версии.
+**How can you make it happen?** Students choose which controls to adjust to get the desired behavior.
 
-**Персонаж:** один колобок.
+- Get Defis downhill as fast as possible using angle, friction and starting position.
+- Maximize acceleration or point it as close to vertically downward as possible.
+- Find the minimum slope angle for sliding (threshold tg α = μ).
+- Stop the sled right at the edge of the ice.
 
-**Цели:** 2–3 варианта из списка выше, переключаются в меню.
+**What changes?** Predict whether each quantity increases, decreases or stays the same, as in the EGE. Answer first, then check in the scene.
 
-**Техника:** одна страница HTML + JavaScript, рисование на canvas или SVG, без игрового движка и без сборки. Движение считаем по формулам механики (равноускоренное движение на каждом участке), а не физическим движком: так числа на экране совпадают со школьными формулами. Публикуется на GitHub Pages из репозитория (репозиторий публичный, Pages пока не включены); локально открывается двойным щелчком по файлу. Числа на сцене пока не показываем, только стрелки и графики.
+- Increase the slope angle. What happens to acceleration, normal force, kinetic friction and descent time?
+- Increase Defis's mass. What happens to acceleration, friction and distance traveled on ice?
+- Reduce the ice friction coefficient. What happens to stopping time and distance?
+- Double the puck's initial speed. By what factor does stopping distance change?
 
-**Кто делает:** пробную версию полностью пишет Gemini по [заданию](prototype-task.md). У Gemini нет доступа к GitHub, он только читает публичные страницы, поэтому задание самодостаточное. Цикл работы:
-1. Gemini выдаёт файлы владельцу.
-2. Владелец проверяет игру сам, затем передаёт файлы Claude.
-3. Claude смотрит код и физику, пишет замечания.
-4. По замечаниям владельца и Claude составляем новый промпт для Gemini на доработку; Gemini дорабатывает. Цикл повторяется, пока версия не устроит.
-5. Готовую версию Claude кладёт в репозиторий и включает GitHub Pages.
+**Optional challenges beyond the syllabus**
 
-**Не входит в пробную версию:** задачи, очки, сохранение, несколько персонажей, телефоны.
+- Which hill shape gives the fastest descent, straight, convex or concave? Explore the brachistochrone.
+- Ride down a movable hill that rolls away as Defis descends.
+- From what height can Defis complete a vertical loop without falling?
+- Connect several bodies with strings and pulleys so a load reaches its target.
 
-## Открытые вопросы
+**Ideas from the [references](references.md)**
 
-Нет. Ждём файлы пробной версии от Gemini.
+- **Spot the mistake.** Find where Defis breaks the laws of physics by hovering over a cliff or sliding faster when heavier.
+- **Make a meme.** Caption a frame of Defis after a funny failure.
+- Call frictionless mode “Spherical Defis in a vacuum.”
+
+## Prototype
+
+- **Puck on ice.** Defis pushes a puck and friction slows it.
+- **Hill and ice.** Defis rides a sled down a rough hill that levels out onto ice in one scene.
+- **Layers.** Kinematics and Dynamics first. Add Momentum and Energy in the next version.
+- **Character.** One round figure.
+- **Goals.** Offer 2–3 of the goals above in a menu.
+
+**Technology for this prototype.** Use one HTML page with JavaScript and canvas or SVG. No game engine or build step. Calculate constant-acceleration motion on each segment using mechanics formulas so the results match school physics exactly. Use only arrows and graphs on the scene for now. Publish from the public repository via GitHub Pages (still disabled at this stage). Double-click the file to run locally.
+
+**Developer and review cycle.** Gemini writes the entire prototype from the [brief](prototype-task.md). Gemini can only read public pages and has no GitHub access, so the brief stands alone.
+
+1. Gemini gives the files to the owner.
+2. The owner tests the game personally, then passes the files to Claude.
+3. Claude reviews the code and physics and records feedback.
+4. Use feedback from the owner and Claude to prompt Gemini for revisions. Repeat until the version is satisfactory.
+5. Claude adds the finished version to the repository and enables GitHub Pages.
+
+**Out of scope for the prototype.** Set problems, points, saving, multiple characters and phones.
+
+## Open questions
+
+None. Awaiting the prototype files from Gemini.
