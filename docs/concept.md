@@ -146,7 +146,7 @@ The prototype only needs a sandbox with goals.
 
 - Get Defis downhill as fast as possible using angle, friction and starting position.
 - Maximize acceleration or point it as close to vertically downward as possible.
-- Find the minimum slope angle for sliding (threshold tg α = μ).
+- With Dynamics on, find the threshold angle (tg α = μ). The sled stays at rest at or below this angle and starts sliding only above it (tg α > μ).
 - Stop the sled right at the edge of the ice.
 
 **What changes?** Predict whether each quantity increases, decreases or stays the same, as in the EGE. Answer first, then check in the scene.
