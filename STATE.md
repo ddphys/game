@@ -1,6 +1,6 @@
 # Project status
 
-Language policy checked against main at `8ffe9978` on 2026-12-28. See [AGENTS.md](AGENTS.md) for the engineering and content split.
+Language and website access instructions checked against `0867e677` on 2026-12-28. See [AGENTS.md](AGENTS.md).
 
 Current as of 2026-12-27. Checked the rules and Git status against `5adef69` on `main`. The previous rules check covered `7b415fe` on 2026-12-13. The project summary dates to 2026-12-08.
 
