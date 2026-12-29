@@ -2,7 +2,7 @@
 
 ## Send context
 
-For unfinished work reuse a current brief or give one continuation. Include the goal, decisions, limits, branch and revision, changes, checks and gaps. End with the first permitted action and its success check. For a blocker say where work stopped and how to test recovery. Exclude secrets and personal records.
+For unfinished work reuse a current brief. Otherwise include the goal, decisions, limits, branch, revision, edits, checks, blockers and gaps. Give the first permitted action and success check. Exclude secrets and private records.
 
 Check only task-relevant changes and follow `AGENTS.md` for `STATE.md`. For an agreed GitHub transfer, push authorized edits to the working branch and link the verified commit. Flag local-only edits and how to obtain them. If writing fails, give the summary here. Never substitute `main` for local work.
 
