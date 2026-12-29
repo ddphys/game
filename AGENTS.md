@@ -2,17 +2,15 @@
 
 ## Language · MIXED
 
-Accept any input language. Use natural Russian for the owner, including questions, approvals, updates, reports, HTML and infographic labels or captions, even in Git. Avoid duplicate translations.
+Any input language. Use natural Russian without duplicate translations for all owner communication, including approvals, reports, HTML and infographic captions, even in Git.
 
-Write classroom scenarios, ЕГЭ problems, hints, jokes, dialogue and explanations in Russian. Write Three.js, input, simulation, mechanics and test documentation in English. Apply this split by subject to research, searches, tools, agents, prompts, handoffs, docs, reviews and GitHub writing. Use concise English for shared technical rules and Git metadata.
+Write classroom scenarios, ЕГЭ problems, hints, jokes, dialogue and explanations in Russian. Write Three.js, input, simulation, mechanics and test documentation in English. Match prompts, research, tools, agents, handoffs, docs and GitHub writing to their subject. Use concise English for shared rules and Git metadata.
 
-Keep local names, addresses and terms verbatim, including in searches and GitHub. Never translate or transliterate them. Preserve quotes, commands, paths, identifiers, machine values and localization. Keep permissions, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules intact.
+Keep local names, addresses and terms verbatim even in searches, maps and GitHub. Preserve quotes, commands, paths, identifiers, data and localization. Retain authority, conditions, exceptions, values, evidence, uncertainty, checks and stop rules.
 
 ## Website access
 
-On a failed source, verify URL, content and error or HTTP status. Distinguish DNS, TLS, timeout, outage, rate limits, sign-in, registration and network restrictions. Compare authorized sessions and, if permitted, routes with and without VPN or proxy. Respect retry delays. Retry safely after meaningful changes. Never bypass controls or blindly resubmit. Network changes and new accounts require permission.
-
-If blocked, promptly report the page, symptoms, attempts, known cause or uncertainty and impact. Request only the needed action (sign-in, registration, CAPTCHA or network switch). Continue independent work with other reliable sources. Recheck the original after the fix. Claim access only on verified content.
+Verify actual content. On failure follow the [access checks](docs/prompts/access.md) before dropping a source. Never bypass controls. Network changes and new accounts require permission.
 
 <!-- Synchronize shared decisions and exceptions across all copies in the project language. -->
 ## Scope
@@ -25,23 +23,23 @@ Before editing check the branch, preserve existing work and apply “This projec
 
 ## Project status (STATE.md)
 
-Keep `STATE.md` at the root even when idle. Before relying on it check later `main` changes and related PRs and branches. Report conflicts and missing access. Reconcile the entire queue at project review.
+Keep root `STATE.md`. Check relevant rows against subsequent `main`, PR and branch changes. Report conflicts and missing access. Reconcile the full queue at project review.
 
-If the summary would be stale after merge, update your rows, date and checked revision in the same PR. Keep only unfinished work, including Git changes and blockers. Give each workstream a plan link, next action and status — `in progress`, `awaiting decision`, `awaiting external input` (server, data or access) or `deferred`.
+If merging would make the summary outdated, update your rows, date and checked revision in that PR. For unfinished work only, give Git changes, blockers, plan link, next action and status — `in progress`, `awaiting decision`, `awaiting external input` (server, data or access) or `deferred`.
 
 ## Preferences and constraints
 
-Add permanent rules to “Agreements” only on explicit owner instruction. Keep one-offs local. Give temporary limits a scope and review trigger. When a rule materially limits a choice, show it and the excluded option.
+Only explicit owner instructions add to “Agreements”. Scope temporary limits and name their review trigger. Explain constraints that affect an owner decision.
 
 ## Prevent repeat mistakes
 
-For learning materials, check that the first example lets a student solve a similar problem independently. Fix recurring errors at the source. Refine local guidance only as needed.
+For learning materials, check that the first example lets a student solve a similar problem independently. Fix recurring errors at the source. Avoid new rules for one-off failures.
 
 ## Git, checks and merges
 
 - Branch from current `main`, commit and open a PR into `main`. Never push directly to `main`.
 - For code or data run the checks under “This project”. For docs, check changed links and run `git diff --check`. Test changed tooling on affected workflows.
-- After checks including configured CI pass, merge your PR, including `AGENTS.md`, `CLAUDE.md` or `docs/prompts/`. Project-specific limits below take precedence. Only the owner merges edits to “Agreements” unless they specifically requested that decision change. Otherwise leave that PR open and report it.
+- Merge your PR, including guidance and prompts, after checks and configured CI pass. “This project” takes precedence. For “Agreements” leave the PR open for the owner and report it unless they explicitly requested that specific decision change.
 - Flag site publication on merge. Distinguish files, commits, GitHub branches and `main`. If files cannot be written, supply text for transfer.
 
 ## Personal data
