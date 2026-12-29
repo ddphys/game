@@ -1,6 +1,6 @@
 # Project status
 
-2026-12-29 — Checked [resume rules](AGENTS.md) and [tool guidance](.agents/NAV.md) against `51a487a3`. Workstream dates below are unchanged.
+2026-12-29 — Checked [task handoff](AGENTS.md) and [batch lookup](.agents/NAV.md) against `8d559ee3`. Workstream dates below are unchanged.
 
 Current as of 2026-12-27. Checked the rules and Git status against `5adef69` on `main`. The previous rules check covered `7b415fe` on 2026-12-13. The project summary dates to 2026-12-08.
 

@@ -17,7 +17,12 @@ def source(root, path):
         raise ValueError("Location is outside the selected project")
     return file.read_text(encoding="utf-8-sig").splitlines()
 
+def choices(names):
+    return "Ambiguous symbol. Select an exact name path:\n" + "\n".join(dict.fromkeys(names))
+
 def body(root, result, path):
+    if isinstance(result, list) and len(result) > 1:
+        raise ValueError(choices(item["name_path"] for item in result))
     if not isinstance(result, list) or len(result)!=1 or 'body' not in result[0]:
         raise ValueError("Missing or ambiguous symbol. Narrow the name path or use find_symbol directly.")
     item=result[0]
@@ -61,16 +66,22 @@ async def main(a):
     else:
         if not a.file or not a.symbol: raise ValueError("Provide file and symbol")
         queries=[[a.file,a.symbol]]
-    if not queries: raise ValueError("Empty batch")
+    if not isinstance(queries, list) or not queries or any(
+        not isinstance(pair, list) or len(pair) != 2 or
+        not all(isinstance(s, str) and s.strip() for s in pair) for pair in queries
+    ):
+        raise ValueError("Expected a nonempty JSON array of [file, symbol] pairs")
+    if a.also:
+        queries.extend(a.also)
     for path,name in queries:
-        if Path(path).is_absolute() or '..' in Path(path).parts or not name:
+        if Path(path).anchor or '..' in Path(path).parts or not name.strip():
             raise ValueError("Use project-relative paths and nonempty names")
         source(root,path)
     settings=(root/'.serena/project.yml').read_text(encoding='utf-8')
     if any(Path(f).suffix in {'.py','.pyi'} for f,_ in queries) and re.search(
         r'(?m)^\s*-\s*["\x27]?python["\x27]?\s*(?:#.*)?$',settings
     ) and 'ls_path:' not in settings and 'pyright_version:' not in settings:
-        uvx=shutil.which('uvx')
+        uvx=os.environ.get("UVX") or shutil.which("uvx")
         if uvx:
             # Match Serena 2.1's provider before the language server handshake.
             subprocess.run([uvx,'-p','3.13','--from','pyright==1.1.403','pyright','--version'],
@@ -80,7 +91,7 @@ async def main(a):
         "start-mcp-server","--context","codex","--mode","no-memories","--agent-interface","tools",
         "--enable-web-dashboard","false","--open-web-dashboard","false","--enable-gui-log-window","false",
         "--tool-timeout","120","--log-level","ERROR"],
-        env={k:os.environ[k] for k in ("PATH","HOME","SERENA_HOME","PYTHONUTF8","UV_CACHE_DIR",
+        env={k:os.environ[k] for k in ("PATH","HOME","SERENA_HOME","PYTHONUTF8","UV_CACHE_DIR","UVX",
             "XDG_CACHE_HOME","UV_NATIVE_TLS","UV_SYSTEM_CERTS","SSL_CERT_FILE","SSL_CERT_DIR",
             "HTTPS_PROXY","HTTP_PROXY","NO_PROXY","http_proxy","https_proxy","no_proxy")
             if k in os.environ} | {"DOTNET_CLI_TELEMETRY_OPTOUT":"1"})
@@ -91,6 +102,9 @@ async def main(a):
             res=await session.call_tool(tool,kwargs,read_timeout_seconds=150)
             text='\n'.join(x.text for x in res.content)
             if res.is_error or text.startswith("Error executing tool"):
+                paths = re.findall(r'"name_path"\s*:\s*"([^"]+)"', text)
+                if len(paths) > 1:
+                    raise ValueError(choices(paths))
                 raise RuntimeError(text[:300])
             return text
         instructions=await call('initial_instructions')
@@ -99,6 +113,7 @@ async def main(a):
         await call('activate_project',project=str(root),session=sid.group(1))
         for path,name in queries:
             try:
+                heading = f"{path} · {name}" if len(queries) > 1 else name
                 parts=[]
                 if a.mode in ('body','both'):
                     text=await call('find_symbol',relative_path=path,name_path_pattern=name,include_body=True)
@@ -106,10 +121,10 @@ async def main(a):
                 if a.mode in ('refs','both'):
                     text=await call('find_referencing_symbols',relative_path=path,name_path=name)
                     parts.append(references(root,json.loads(text)))
-                print('## '+name+'\n'+'\n'.join(parts),flush=True)
+                print('## '+heading+'\n'+'\n'.join(parts),flush=True)
             except (ValueError,KeyError,TypeError,IndexError,RuntimeError,OSError) as e:
                 failed=True
-                print(f"## {name}\nERROR: {e}",flush=True)
+                print(f"## {heading}\nERROR: {e}",flush=True)
     return int(failed)
 
 if __name__=='__main__':
@@ -120,6 +135,7 @@ if __name__=='__main__':
     parser.add_argument('mode',choices=['body','refs','both'])
     parser.add_argument('file',nargs='?')
     parser.add_argument('symbol',nargs='?')
+    parser.add_argument('--also', nargs=2, action='append', metavar=('FILE', 'SYMBOL'))
     parser.add_argument('--batch',type=Path,help='JSON array of [relative_path, name_path] pairs')
     try: sys.exit(asyncio.run(main(parser.parse_args())))
-    except (ValueError, OSError) as e:sys.exit(str(e))
+    except (ValueError, OSError, subprocess.SubprocessError) as e:sys.exit(str(e))
