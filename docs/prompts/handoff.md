@@ -2,15 +2,14 @@
 
 ## Send context
 
-1. Follow `AGENTS.md` to update “Current as of”, your workstream, “Open Git work” and “Next step” in `STATE.md`. For unresolved issues, say where you got stuck, what changed and how to tell if it helped.
-2. Commit and push to the working branch. Verify the commit on GitHub. List unpushed local changes and explain how to transfer them.
-3. End with this message for the next chat. If the GitHub write failed, include the full summary in the message.
+1. For an explicit transfer follow `AGENTS.md`. Reconcile `STATE.md` including date, revision, your workstream, all unfinished Git work and next step. For a blocker identify where work stopped, what changed and how to check it.
+2. Commit and push your own changes to the working branch. Verify the commit on GitHub. If unchanged, verify the existing commit. List local-only edits and how to obtain them.
+3. Give one message linking the verified revision. If writing failed, include the full summary. Never substitute `main` for local work.
 
    > Accept context. Repository `<owner/repo>`, branch `<branch>`, STATE.md at `<link>`. Next, `<action>`.
 
 ## Accept context
 
-1. Read `AGENTS.md` and `STATE.md` on the specified branch.
-2. Check “Current as of” against Git history and verify branches and PRs in “Open Git work”.
-3. Say whether work can resume at “Next step”, what changed since handoff and which file, edit or check is missing.
-4. Resume only when the user asks. First confirm what is done and what remains uncertain.
+1. Check `AGENTS.md`, `STATE.md`, history, unmerged branches and PRs against the requested branch and revision. Verify access to the actual edits.
+2. Report what is done, later changes, whether the next step is actionable, missing files or edits and unverified checks.
+3. Resume only at the user's request.

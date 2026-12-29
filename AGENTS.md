@@ -2,60 +2,49 @@
 
 ## Language · MIXED
 
-Accept any input language. Always use natural Russian for the owner, including questions, updates, approvals, answers, reports, HTML, infographic labels and captions, even in Git. Avoid duplicate translations.
+Accept any input language. Use natural Russian for the owner, including questions, approvals, updates, reports, HTML and infographic labels or captions, even in Git. Avoid duplicate translations.
 
-Write classroom scenarios, ЕГЭ problems, hints, jokes, dialogue and explanations in Russian. Write Three.js, input, simulation, mechanics and test documentation in English. Apply this split to research, searches, tools, agents, prompts, handoffs, docs, reviews and GitHub writing. Match each section to its subject. Use concise English for shared technical instructions and Git metadata.
+Write classroom scenarios, ЕГЭ problems, hints, jokes, dialogue and explanations in Russian. Write Three.js, input, simulation, mechanics and test documentation in English. Apply this split by subject to research, searches, tools, agents, prompts, handoffs, docs, reviews and GitHub writing. Use concise English for shared technical rules and Git metadata.
 
-Keep local names, addresses and terms exactly as written in the source, including in searches, maps and GitHub text. Never translate or transliterate them. Preserve quotes, commands, paths, identifiers, machine values and product localization. Remove repetition while preserving permissions, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules.
+Keep local names, addresses and terms verbatim, including in searches and GitHub. Never translate or transliterate them. Preserve quotes, commands, paths, identifiers, machine values and localization. Keep permissions, conditions, exceptions, exact values, evidence, uncertainty, checks and stop rules intact.
 
 ## Website access
 
-For research or any browser task, diagnose failed access before dropping a source. Verify the URL and actual page content. Inspect the error or HTTP status. Distinguish DNS, TLS, timeout, outage, rate limits, sign-in, registration and network restrictions. Retry safely after a meaningful change. Respect retry delays. Compare authorized browser sessions and, when permitted, routes with and without VPN or proxy. Never bypass controls or repeat a submission blindly.
+On a failed source, verify URL, content and error or HTTP status. Distinguish DNS, TLS, timeout, outage, rate limits, sign-in, registration and network restrictions. Compare authorized sessions and, if permitted, routes with and without VPN or proxy. Respect retry delays. Retry safely after meaningful changes. Never bypass controls or blindly resubmit. Network changes and new accounts require permission.
 
-If blocked, tell the owner in Russian which page failed, what you observed and tried, the confirmed cause or what remains unknown, and the effect on the result. Ask promptly for the smallest needed action (sign-in, registration, CAPTCHA or network switch). Do not change network settings or create accounts without permission. Continue independent work and check other reliable sources. Retry the original page after the fix and verify the needed content. Never claim access without evidence.
+If blocked, promptly report the page, symptoms, attempts, known cause or uncertainty and impact. Request only the needed action (sign-in, registration, CAPTCHA or network switch). Continue independent work with other reliable sources. Recheck the original after the fix. Claim access only on verified content.
 
-<!-- Shared block. Keep identical across repositories. Change everywhere together. -->
+<!-- Synchronize shared decisions and exceptions across all copies in the project language. -->
 ## Scope
 
-Apply these rules to repository file work. For conversation or advice, answer the question. A request for an explanation does not authorize edits.
+Apply these rules to file work. Give advice and explanations without edits.
 
 ## Start
 
-1. Read `STATE.md` and “This project”.
-2. Read the relevant plan in `docs/` if available.
-3. Preserve others' unfinished changes. Consult `docs/archive/` and extensive history only for specific questions.
+Check the working branch and preserve others’ changes. Read “This project”, `STATE.md` and the relevant part of the plan in `docs/`. Open archives and long histories only for a specific question.
 
 ## Project status (STATE.md)
 
-Always keep a short `STATE.md` at the root, even when idle.
+Keep `STATE.md` at the root even when idle. Before relying on it, compare its revision with recent `main` commits. Account for later changes, branches and PRs affecting the task. Report conflicts with files or Git and any missing access.
 
-**At the start**, compare the “Current as of” commit with recent `main` history. Reconcile later changes before relying on the summary. Tell the user if it conflicts with files, branches or PRs.
+In the same PR update the date, verified revision and your rows when status, next step, blockers, unfinished Git work or accuracy changes. Skip date-only changes and listing the PR itself if the summary will remain accurate after merge. At handoff and project review reconcile the full list of open PRs and unmerged branches. Remove merged and completed items from the summary. Leave history in Git and plans.
 
-**At session end**, if anything changed, update `STATE.md` in the same PR. Refresh “Current as of”. Edit only your workstream's lines to avoid conflicts with parallel PRs.
-
-- Aim for at most 40 lines. Keep details in the plan. Give only status, next step and a link for each workstream.
-- Use only `in progress`, `awaiting decision`, `awaiting external input` (server, data, access) or `deferred`. Remove completed items. Git and plans retain history.
-- Under “Open Git work”, list open PRs and branches with unmerged work. Omit merged branches.
+Aim for 40 lines. Give each workstream a next step, plan link and one status — `in progress`, `awaiting decision`, `awaiting external input` (server, data, access) or `deferred`.
 
 ## Preferences and constraints
 
-Save permanent rules only on explicit user instruction. Keep one-off requests within scope. For temporary constraints, name the scope and review trigger. If an old rule materially limits a current choice, show it to the user at decision time and name the excluded option. Record standing owner decisions under “This project” in “Agreements”.
+Record permanent rules in “Agreements” under “This project” only on explicit owner instruction. Keep one-off requests in scope. Give temporary limits a scope and review trigger. At decision time show any rule that materially limits the choice and the option it excludes.
 
 ## Prevent repeat mistakes
 
-Check the goal early. A correct explanation may skip a step students need to solve similar problems. Catch that on the first example.
-
-For repeatable mistakes, find and change the cause, whether method, sequence, wording, diagram or code. Record the lesson where it will help next time. Refine ineffective rules. One-off fixes need no new rule.
+Check the goal on the first example. Can the learner solve a similar task independently? For recurring errors fix the cause in method, sequence, wording, diagram or code. Record the lesson where it applies and refine ineffective rules. Skip rules for one-offs.
 
 ## Git, checks and merges
 
-- Branch from current `main`, commit and open a PR into `main`. Never push directly to `main`.
-- Always open the PR yourself without waiting for a separate request. The owner has authorized this.
-- For code or data, run the checks in “This project”. For docs only, check changed links and run `git diff --check`.
-- Merge your own PR once checks pass, including CI where available. This includes AI instructions (`AGENTS.md`, `CLAUDE.md`, `docs/prompts/`).
-- Only the owner may merge changes to owner decisions in “Agreements” unless the owner specifically commissioned the change. Otherwise leave the PR open and report it. Follow project-specific merge limits below.
-- Report if merging publishes the site.
-- Distinguish saved files, commits and GitHub changes (branch or `main`). If you cannot write files, provide text for manual transfer.
+- Branch from current `main`, commit and open a PR into `main` yourself. The owner has authorized this. Never push directly to `main`.
+- For code or data run the checks under “This project”. For docs only, check changed links and run `git diff --check`.
+- After checks including configured CI pass, merge your PR, including `AGENTS.md`, `CLAUDE.md` or `docs/prompts/`. Project-specific limits below take precedence. Only the owner merges edits to “Agreements” unless they specifically requested that decision change. Otherwise leave that PR open and report it.
+- Flag site publication on merge. Distinguish files, commits, GitHub branches and `main`. If files cannot be written, supply text for transfer.
 
 ## Personal data
 
@@ -63,17 +52,11 @@ Never put student names, answers, photos or secrets in files, commits or PRs.
 
 ## Files
 
-Git history is permanent.
-
-- Store material as Markdown and diagrams and graphs as SVG or code.
-- Compress photos to at most 300 KB before adding them.
-- Keep PDFs, scans, videos and other large files on the owner's Google Drive. Commit links only.
-- Build outputs such as PDFs from source. Commit generated pages only when “This project” identifies them as published directly from the repository.
-- Never move existing large files or purge them from history without an owner decision.
+Git history persists. Use Markdown for material and SVG or code for diagrams and graphs. Compress photos to at most 300 KB. Keep PDFs, scans, videos and large files on the owner's Google Drive and commit links only. Build outputs from source. Commit generated pages only when “This project” identifies them as published directly from this repository. Only the owner may decide to move large files or purge them from history.
 
 ## Commands
 
-These commands work with any AI assistant. If it does not read instructions automatically, ask it to open `AGENTS.md` on GitHub. Original command aliases remain valid.
+Only on request. Keep command aliases for any assistant. If needed, open `AGENTS.md` on GitHub.
 
 - **Project review** (`Ревизия проекта`) — run a [project review](docs/prompts/project-review.md).
 - **Send context** (`Передача контекста`) — use “Send context” in the [handoff guide](docs/prompts/handoff.md).
@@ -102,3 +85,7 @@ After code changes, open `game/tests.html` and confirm all 17 tests pass (`Пр�
 - [V3 review](docs/review-v3.md) records the assessment, fixes and remaining work.
 - [V4 brief](docs/task-v4.md) assigns polish to ChatGPT.
 - [References](docs/references.md) cover physics humor, comics, memes and ready-made materials.
+
+## Code navigation and chat handoff
+
+Use direct search for simple lookups. When worthwhile, [run on demand](.agents/NAV.md) Serena for exact references or Graphify for module dependencies. At risk of context loss or a major transition, follow the same guide to draft a handoff and offer a switch. Moving requires explicit owner approval.

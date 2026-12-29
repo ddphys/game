@@ -1,6 +1,6 @@
 # Project status
 
-Language and website access instructions checked against `0867e677` on 2026-12-28. See [AGENTS.md](AGENTS.md).
+2026-12-29 — [Resume rules](AGENTS.md) checked against `c34077c2`. Workstream dates below are unchanged.
 
 Current as of 2026-12-27. Checked the rules and Git status against `5adef69` on `main`. The previous rules check covered `7b415fe` on 2026-12-13. The project summary dates to 2026-12-08.
 
