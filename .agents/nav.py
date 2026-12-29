@@ -104,6 +104,8 @@ def main():
     symbol.add_argument("symbol", help="Qualified name, e.g. Type/method")
     symbol.add_argument("--mode", choices=["body", "refs", "both"], default="both")
     symbol.add_argument("--language", help="Language for an unconfigured project")
+    symbol.add_argument("--also", nargs=2, action="append", default=[], metavar=("FILE", "SYMBOL"),
+                        help="Look up another symbol in this session")
     args = parser.parse_args()
     if args.tool == "status":
         for name in ("serena", "graphify"):
@@ -116,9 +118,13 @@ def main():
     if not folder.is_dir() or not folder.is_relative_to(ROOT) or CACHE.is_relative_to(ROOT):
         raise ValueError("Select a source folder in this checkout and a cache outside it.")
     if args.tool == "serena":
-        source = (folder / args.file).resolve(strict=True)
-        if not source.is_file() or not source.is_relative_to(folder):
-            raise ValueError("File must be inside the selected source folder.")
+        sources = set()
+        for file, name in [(args.file, args.symbol), *args.also]:
+            source = (folder / file).resolve(strict=True)
+            if (Path(file).anchor or ".." in Path(file).parts or not name.strip()
+                    or not source.is_file() or not source.is_relative_to(folder)):
+                raise ValueError("Use a file relative to the source folder and a nonempty name.")
+            sources.add(source)
     python, command = environment(args.tool)
     env = dict(os.environ, PYTHONUTF8="1", PATH=str(command.parent) + os.pathsep + os.environ["PATH"])
     if args.tool == "graphify":
@@ -132,7 +138,8 @@ def main():
         print(command)
         return
     env["SERENA_HOME"] = str(CACHE / "serena-home")
-    if (args.language == "python" or source.suffix in {".py", ".pyi"}) and not shutil.which("uvx", path=env["PATH"]):
+    needs_python = args.language == "python" or any(f.suffix in {".py", ".pyi"} for f in sources)
+    if needs_python and not (env.get("UVX") or shutil.which("uvx", path=env["PATH"])):
         _, uv = environment("uv")
         env["PATH"] = str(uv.parent) + os.pathsep + env["PATH"]
     with tempfile.TemporaryDirectory(prefix="symbols-", dir=CACHE) as scratch:
@@ -140,14 +147,15 @@ def main():
         if not (folder / ".serena/project.yml").is_file():
             # Confine generated project metadata to a bounded source snapshot.
             project = Path(scratch)
-            snapshot(folder, project, source)
+            snapshot(folder, project, sources)
             lang = ["--language", args.language] if args.language else []
             run(command, "project", "create", *lang, project, cwd=project, env=env, timeout=90)
         run(python, "-I", Path(__file__).with_name("lookup.py").resolve(), project, args.mode,
-            source.relative_to(folder).as_posix(), args.symbol, env=env, timeout=360)
+            args.file, args.symbol, *(s for pair in args.also for s in ("--also", *pair)),
+            env=env, timeout=360)
 
 
-def snapshot(folder, dest, source):
+def snapshot(folder, dest, sources):
     skip = {".git", ".agents", ".serena", ".venv", "node_modules", "Library", "Temp",
             "vendor", "build", "dist", "obj", "bin", "target", "__pycache__"}
     suffixes = set(".py .pyi .ts .tsx .js .jsx .mjs .cs .csproj .sln .slnx .rs .go "
@@ -161,7 +169,7 @@ def snapshot(folder, dest, source):
             f = root / name
             if f.is_symlink() or not f.is_file():
                 continue
-            if f != source and f.suffix not in suffixes and name not in {"tsconfig.json", "go.mod", "Cargo.toml"}:
+            if f not in sources and f.suffix not in suffixes and name not in {"tsconfig.json", "go.mod", "Cargo.toml"}:
                 continue
             budget -= f.stat().st_size
             if budget < 0:
@@ -169,7 +177,7 @@ def snapshot(folder, dest, source):
             target = dest / f.relative_to(folder)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, target)
-    if not (dest / source.relative_to(folder)).is_file():
+    if any(not (dest / source.relative_to(folder)).is_file() for source in sources):
         raise ValueError("Requested source excluded from snapshot.")
     print("Source snapshot only. Verify omitted dependencies and dynamic references.", flush=True)
 

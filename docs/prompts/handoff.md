@@ -2,14 +2,12 @@
 
 ## Send context
 
-1. For an explicit transfer follow `AGENTS.md`. Reconcile `STATE.md` including date, revision, your workstream, all unfinished Git work and next step. For a blocker identify where work stopped, what changed and how to check it.
-2. Commit and push your own changes to the working branch. Verify the commit on GitHub. If unchanged, verify the existing commit. List local-only edits and how to obtain them.
-3. Give one message linking the verified revision. If writing failed, include the full summary. Never substitute `main` for local work.
+For unfinished work reuse a current brief or give one continuation. Include the goal, decisions, limits, branch and revision, changes, checks and gaps. End with the first permitted action and its success check. For a blocker say where work stopped and how to test recovery. Exclude secrets and personal records.
 
-   > Accept context. Repository `<owner/repo>`, branch `<branch>`, STATE.md at `<link>`. Next, `<action>`.
+Check only task-relevant changes and follow `AGENTS.md` for `STATE.md`. For an agreed GitHub transfer, push authorized edits to the working branch and link the verified commit. Flag local-only edits and how to obtain them. If writing fails, give the summary here. Never substitute `main` for local work.
+
+A draft alone needs no commit. Offer a switch once and continue here. Only explicit owner approval permits opening a chat, sending context or moving work. Revisit a refusal only on material change.
 
 ## Accept context
 
-1. Check `AGENTS.md`, `STATE.md`, history, unmerged branches and PRs against the requested branch and revision. Verify access to the actual edits.
-2. Report what is done, later changes, whether the next step is actionable, missing files or edits and unverified checks.
-3. Resume only at the user's request.
+Verify the stated checkout, revision, access to the edits and subsequent changes affecting this task. Check local rules and the relevant summary. State the result, gaps and actionable next step. Resume only at the user’s request.

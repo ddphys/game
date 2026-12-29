@@ -17,32 +17,30 @@ If blocked, promptly report the page, symptoms, attempts, known cause or uncerta
 <!-- Synchronize shared decisions and exceptions across all copies in the project language. -->
 ## Scope
 
-Apply these rules to file work. Give advice and explanations without edits.
+Answer advice and explanation requests without edits.
 
 ## Start
 
-Check the working branch and preserve others’ changes. Read “This project”, `STATE.md` and the relevant part of the plan in `docs/`. Open archives and long histories only for a specific question.
+Before editing check the branch, preserve existing work and apply “This project”. When resuming, check the relevant part of `STATE.md`. Consult plans, archives or history for a specific question.
 
 ## Project status (STATE.md)
 
-Keep `STATE.md` at the root even when idle. Before relying on it, compare its revision with recent `main` commits. Account for later changes, branches and PRs affecting the task. Report conflicts with files or Git and any missing access.
+Keep `STATE.md` at the root even when idle. Before relying on it check later `main` changes and related PRs and branches. Report conflicts and missing access. Reconcile the entire queue at project review.
 
-In the same PR update the date, verified revision and your rows when status, next step, blockers, unfinished Git work or accuracy changes. Skip date-only changes and listing the PR itself if the summary will remain accurate after merge. At handoff and project review reconcile the full list of open PRs and unmerged branches. Remove merged and completed items from the summary. Leave history in Git and plans.
-
-Aim for 40 lines. Give each workstream a next step, plan link and one status — `in progress`, `awaiting decision`, `awaiting external input` (server, data, access) or `deferred`.
+If the summary would be stale after merge, update your rows, date and checked revision in the same PR. Keep only unfinished work, including Git changes and blockers. Give each workstream a plan link, next action and status — `in progress`, `awaiting decision`, `awaiting external input` (server, data or access) or `deferred`.
 
 ## Preferences and constraints
 
-Record permanent rules in “Agreements” under “This project” only on explicit owner instruction. Keep one-off requests in scope. Give temporary limits a scope and review trigger. At decision time show any rule that materially limits the choice and the option it excludes.
+Add permanent rules to “Agreements” only on explicit owner instruction. Keep one-offs local. Give temporary limits a scope and review trigger. When a rule materially limits a choice, show it and the excluded option.
 
 ## Prevent repeat mistakes
 
-Check the goal on the first example. Can the learner solve a similar task independently? For recurring errors fix the cause in method, sequence, wording, diagram or code. Record the lesson where it applies and refine ineffective rules. Skip rules for one-offs.
+For learning materials, check that the first example lets a student solve a similar problem independently. Fix recurring errors at the source. Refine local guidance only as needed.
 
 ## Git, checks and merges
 
-- Branch from current `main`, commit and open a PR into `main` yourself. The owner has authorized this. Never push directly to `main`.
-- For code or data run the checks under “This project”. For docs only, check changed links and run `git diff --check`.
+- Branch from current `main`, commit and open a PR into `main`. Never push directly to `main`.
+- For code or data run the checks under “This project”. For docs, check changed links and run `git diff --check`. Test changed tooling on affected workflows.
 - After checks including configured CI pass, merge your PR, including `AGENTS.md`, `CLAUDE.md` or `docs/prompts/`. Project-specific limits below take precedence. Only the owner merges edits to “Agreements” unless they specifically requested that decision change. Otherwise leave that PR open and report it.
 - Flag site publication on merge. Distinguish files, commits, GitHub branches and `main`. If files cannot be written, supply text for transfer.
 
@@ -52,11 +50,11 @@ Never put student names, answers, photos or secrets in files, commits or PRs.
 
 ## Files
 
-Git history persists. Use Markdown for material and SVG or code for diagrams and graphs. Compress photos to at most 300 KB. Keep PDFs, scans, videos and large files on the owner's Google Drive and commit links only. Build outputs from source. Commit generated pages only when “This project” identifies them as published directly from this repository. Only the owner may decide to move large files or purge them from history.
+Use Markdown for material, SVG or code for diagrams and graphs, and photos up to 300 KB. Link PDFs, scans, videos and large files on the owner’s Google Drive. Build from source. Commit generated pages only if “This project” lists them as directly published. Only the owner decides on large file moves or history purges.
 
 ## Commands
 
-Only on request. Keep command aliases for any assistant. If needed, open `AGENTS.md` on GitHub.
+Only on request. Preserve aliases across assistants.
 
 - **Project review** (`Ревизия проекта`) — run a [project review](docs/prompts/project-review.md).
 - **Send context** (`Передача контекста`) — use “Send context” in the [handoff guide](docs/prompts/handoff.md).
@@ -88,4 +86,4 @@ After code changes, open `game/tests.html` and confirm all 17 tests pass (`Пр�
 
 ## Code navigation and chat handoff
 
-Use direct search for simple lookups. When worthwhile, [run on demand](.agents/NAV.md) Serena for exact references or Graphify for module dependencies. At risk of context loss or a major transition, follow the same guide to draft a handoff and offer a switch. Moving requires explicit owner approval.
+Search text directly. When useful, use [Serena for references or Graphify for dependencies](.agents/NAV.md). For unfinished work at risk of context loss or a major transition offer [one continuation](docs/prompts/handoff.md). Continue here until the owner explicitly approves a switch.
