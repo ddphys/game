@@ -102,3 +102,7 @@ After code changes, open `game/tests.html` and confirm all 17 tests pass (`Пр�
 - [V3 review](docs/review-v3.md) records the assessment, fixes and remaining work.
 - [V4 brief](docs/task-v4.md) assigns polish to ChatGPT.
 - [References](docs/references.md) cover physics humor, comics, memes and ready-made materials.
+
+## Code navigation and chat handoff
+
+Use direct search for simple lookups. When worthwhile, [run on demand](.agents/NAV.md) Serena for exact references or Graphify for module dependencies. At risk of context loss or a major transition, follow the same guide to draft a handoff and offer a switch. Moving requires explicit owner approval.
